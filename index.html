@@ -43,6 +43,13 @@ a{color:var(--accent)}
 .nav:hover{background:var(--surface-2);color:var(--text)}
 .nav.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .nav .ic{width:18px;text-align:center}
+.navu{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.navu-h{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left;font-weight:650;color:var(--text);font-size:13px}
+.navu-h:hover{background:var(--surface-2)}
+.navu-h .chev{color:var(--text-3);font-size:11px}
+.navu-b{display:flex;flex-direction:column;gap:2px;padding-left:10px;border-left:2px solid var(--border);margin-left:16px}
+.navu.cur>.navu-h{color:var(--accent)}
+.navsep{height:1px;background:var(--border);margin:6px 4px}
 .nav .badge{margin-left:auto;background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;font-weight:600}
 .side-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px}
 .side-foot label{font-size:12px;color:var(--text-2)}
@@ -61,10 +68,11 @@ textarea{resize:vertical;min-height:70px;width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 #fq{width:220px}
 select.on{border-color:var(--accent);background:var(--accent-soft)}
-.kpi-x{font-size:12px;color:var(--text-2);margin-top:8px;border-top:1px dashed var(--border);padding-top:6px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-variant-numeric:tabular-nums}
+.kpi-x{font-size:11.5px;color:var(--text-2);margin-top:8px;border-top:1px dashed var(--border);padding-top:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-variant-numeric:tabular-nums}
+.kpi-x>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi-x b{color:var(--text);font-weight:600}
 .kpi-x .sep{grid-column:1/-1;height:4px}
-.kpis.k4{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.kpis.k4{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
 .pbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:13px}
 .pbar input{width:76px;min-height:30px;padding:3px 7px}
 .bar-row[data-act]{cursor:pointer}.bar-row[data-act]:hover{background:var(--surface-2)}
@@ -98,8 +106,21 @@ select.on{border-color:var(--accent);background:var(--accent-soft)}
 /* Board */
 .board{display:flex;gap:12px;align-items:flex-start;height:100%}
 .col{flex:0 0 272px;background:var(--surface-2);border-radius:var(--r);display:flex;flex-direction:column;max-height:100%;border:2px solid transparent}
+.grp{display:flex;flex-direction:column;border:1px solid var(--border-2);border-radius:12px;padding:8px;gap:8px;max-height:100%;background:var(--surface)}
+.grp-h{display:flex;align-items:center;gap:8px;font-weight:650;padding:2px 4px}
+.grp-h .count{margin-left:auto;font-weight:500;color:var(--text-2);font-size:12px;background:var(--surface-2);border-radius:10px;padding:0 7px}
+.grp-cols{display:flex;gap:8px;align-items:flex-start;min-height:0}
+.grp .col{flex-basis:250px}
+.grp .col-body,.col.g .col-body{max-height:calc(100vh - 290px)}
+.subcnt{display:flex;flex-wrap:wrap;gap:4px;padding:0 12px 8px}
+.subcnt span{font-size:11px;background:var(--surface);border-radius:10px;padding:0 7px;color:var(--text-2)}
+.stgpill{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:0 7px;margin-bottom:2px}
+.stg-grp{display:flex;flex-direction:column;gap:3px;margin-right:6px}
+.stg-gl{font-size:10.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.3px}
+.stg-row{display:flex;gap:4px;flex-wrap:wrap}
 .col.over{border-color:var(--accent);background:var(--accent-soft)}
 .col-h{display:flex;align-items:center;gap:8px;padding:10px 12px 0;font-weight:600}
+.col-h .icon-btn{padding:0 5px;font-size:15px;line-height:1}
 .col-h .count{margin-left:auto;font-weight:500;color:var(--text-2);font-size:12px;background:var(--surface);border-radius:10px;padding:0 7px}
 .col-sub{padding:0 12px 8px;color:var(--text-2);font-size:12px;border-bottom:3px solid var(--border-2);margin:0 0 8px}
 .col.won .col-sub{border-bottom-color:var(--ok)} .col.lost .col-sub{border-bottom-color:var(--bad)}
@@ -124,6 +145,42 @@ tbody tr{cursor:pointer} tbody tr:hover{background:var(--surface-2)}
 tfoot td{font-weight:650;background:var(--surface-2)}
 .toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 /* Panel */
+.cal-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.cal-bar h2{font-size:17px;margin:0 8px;min-width:230px}
+.seg{display:inline-flex;border:1px solid var(--border-2);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:5px 12px;cursor:pointer;font-size:13px;color:var(--text-2)}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:stretch}
+.cal-day{background:var(--surface);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column;min-height:420px;min-width:0}
+.cal-day.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.cal-day.we{background:var(--surface-2)}
+.cal-day.over,.cal-cell.over{outline:2px dashed var(--accent);outline-offset:-2px}
+.cal-dh{display:flex;align-items:baseline;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text-2)}
+.cal-dh b{font-size:18px;color:var(--text)}
+.cal-day.today .cal-dh b{color:var(--accent)}
+.cal-dh .add{margin-left:auto;border:0;background:none;cursor:pointer;color:var(--text-3);font-size:16px;padding:0 4px;border-radius:6px}
+.cal-dh .add:hover{background:var(--surface-2);color:var(--accent)}
+.cal-list{display:flex;flex-direction:column;gap:6px;padding:8px;overflow:auto}
+.cal-ev{border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:7px;padding:5px 7px;background:var(--surface);cursor:pointer;font-size:12px;line-height:1.3;min-width:0}
+.cal-ev:hover{border-color:var(--border-2)}
+.cal-ev.done{opacity:.55}.cal-ev.done .t{text-decoration:line-through}
+.cal-ev.late{border-left-color:var(--bad);background:var(--bad-soft)}
+.cal-ev .t{font-weight:600;display:flex;gap:4px;align-items:flex-start}
+.cal-ev .t span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cal-ev .p{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;display:flex;align-items:center;gap:5px}
+.cal-ev .p .av{width:18px;height:18px;font-size:8.5px;flex:none}
+.cal-ev input{margin:1px 0 0;flex:none}
+.cal-mhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px;font-size:12px;color:var(--text-2);font-weight:600;text-align:center}
+.cal-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-cell{background:var(--surface);border:1px solid var(--border);border-radius:8px;min-height:112px;padding:5px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cal-cell.out{opacity:.45}.cal-cell.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.cal-cell .n{display:flex;align-items:center;font-size:12px;font-weight:700;color:var(--text-2);cursor:pointer}
+.cal-cell.today .n{color:var(--accent)}
+.cal-cell .n .add{margin-left:auto;border:0;background:none;cursor:pointer;color:var(--text-3);font-size:14px;padding:0 3px}
+.cal-mev{font-size:11px;border-radius:5px;padding:1px 5px;background:var(--accent-soft);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-left:3px solid var(--accent)}
+.cal-mev.done{opacity:.55;text-decoration:line-through}.cal-mev.late{background:var(--bad-soft);border-left-color:var(--bad)}
+.cal-more{font-size:11px;color:var(--accent);cursor:pointer;padding-left:4px}
+.cal-nodate{margin-top:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
 .kpi-l{font-size:12px;color:var(--text-2)} .kpi-v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums} .kpi-s{font-size:12px;color:var(--text-2)}
@@ -213,6 +270,7 @@ code{background:var(--surface-2);border-radius:4px;padding:1px 5px;font-size:12.
   .side{flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--border)}
   .brand,.side-foot{display:none}
   #nav{display:flex;gap:4px}
+  .navu{flex-direction:row;margin:0}.navu-b{flex-direction:row;border:0;margin:0;padding:0}.navsep{display:none}
   .nav{width:auto;white-space:nowrap}
   .split{grid-template-columns:1fr}
   .bar-row{grid-template-columns:100px 1fr 110px}
@@ -222,6 +280,7 @@ code{background:var(--surface-2);border-radius:4px;padding:1px 5px;font-size:12.
 </style>
 </head>
 <body>
+<div id="testbar" style="display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:80;background:#e0a52a;color:#191919;font-size:12px;font-weight:700;padding:3px 14px;border-radius:0 0 8px 8px;box-shadow:var(--shadow)">🧪 VERSIÓN DE PRUEBAS · no sincroniza con el equipo</div>
 <div id="app">
   <aside class="side">
     <div class="brand"><div class="logo">C</div><div><div class="brand-name" id="wsName">CRM</div><div class="brand-sub">Gestión comercial</div></div></div>
@@ -241,6 +300,9 @@ code{background:var(--surface-2);border-radius:4px;padding:1px 5px;font-size:12.
         <select id="fline" aria-label="Línea de negocio"></select>
         <select id="forigin" aria-label="Origen"></select>
         <select id="freason" aria-label="Motivo de cierre"></select>
+        <select id="fcli" aria-label="Tipo de cliente"></select>
+        <select id="fkwp" aria-label="Potencia"></select>
+        <select id="freg" aria-label="Región"></select>
         <span class="since" id="sinceWrap" title="Muestra solo proyectos nuevos o con movimiento desde esta fecha"><span class="muted small">Desde</span><input type="date" id="fsince" aria-label="Con movimiento desde"><select id="fsincemode" aria-label="Tipo de movimiento"><option value="all">Nuevos o con cambios</option><option value="new">Solo nuevos</option><option value="stage">Cambiaron de etapa</option></select><button class="icon-btn" id="fsinceclr" data-act="clearSince" title="Quitar filtro de fecha">✕</button></span>
         <label class="chk" id="fclosedWrap"><input type="checkbox" id="fclosed"> Mostrar cerrados</label>
       </div>
@@ -270,6 +332,10 @@ const KEY='crm.db.v1', GHKEY='crm.github.v1', MEKEY='crm.me.v1', UIKEY='crm.ui.v
 const ACT_TYPES={llamada:['📞','Llamada'],reunion:['👥','Reunión'],visita:['📍','Visita técnica'],propuesta:['📝','Armar propuesta'],correo:['✉️','Correo'],tarea:['✔️','Tarea']};
 const LOST_REASONS=['Sin respuesta','Sin cobertura','Postergó decisión','Financiamiento','No factible técnicamente','Eligió competencia','Precio','Otro'];
 const WON_REASONS=['Precio competitivo','Financiamiento / Leasing','Confianza en Abastible','Propuesta técnica','Rapidez de respuesta','Otro'];
+const REGIONS=['Arica y Parinacota','Tarapacá','Antofagasta','Atacama','Coquimbo','Valparaíso','Metropolitana',"O'Higgins",'Maule','Ñuble','Biobío','Araucanía','Los Ríos','Los Lagos','Aysén','Magallanes'];
+const UNITS_DEFAULT=[['solar','Solar y Electromovilidad','☀️'],['gnl','GNL','🔥'],['med','Medidores','📟']];
+const GROUPS_DEFAULT=[['g1','Prospección y calificación',['e1','e2','e3']],['g2','Propuesta técnica en preparación',['e4','e5','e5v','e6']],['g4','Negociación',['epf','e7','esb']],['g5','Ganado',['e8']],['g6','Perdido',['e9']]];
+const GROUP_OF=Object.fromEntries(GROUPS_DEFAULT.flatMap(([g,,ids])=>ids.map(i=>[i,g])));
 const NONCART_DEFAULT=['edifica','fechipan','food service','geist','rodrigo','fabrizio']; // orígenes no carterizados por defecto
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
@@ -301,13 +367,35 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');
 function baseSettings(){
   const t=1; // valores por defecto: marca de tiempo mínima para que nunca pisen datos reales al combinar
   const users=[['u1','Daniel G.'],['u2','Miembro 2'],['u3','Miembro 3']].map(([id,name],i)=>({id,name,color:PALETTE[i],updatedAt:t}));
-  const stages=[['e1','Nuevo prospecto',5,'open'],['e2','Propuesta 0 enviada',10,'open'],['e3','Re-llamado realizado',15,'open'],['e4','Cuentas de luz recibidas',25,'open'],['e5','Propuesta 1 enviada',40,'open'],['e6','Visita técnica realizada',55,'open'],['e7','Negociación (P2 enviada)',70,'open'],['esb','Stand By',10,'open'],['e8','Ganado',100,'won'],['e9','Perdido',0,'lost']].map(([id,name,prob,type],i)=>({id,name,prob,type,order:i,updatedAt:t}));
+  const stages=[['e1','Nuevo prospecto',5,'open'],['e2','Propuesta 0 enviada',10,'open'],['e3','Cliente contactado',15,'open'],['e4','Cuentas de luz recibidas',25,'open'],['e5','Propuesta 1 enviada',40,'open'],['e5v','Visita técnica agendada',50,'open'],['e6','Visita técnica realizada',55,'open'],['epf','Propuesta formal enviada',60,'open'],['e7','En conversación',70,'open'],['esb','Stand By',10,'open'],['e8','Ganado',100,'won'],['e9','Perdido',0,'lost']].map(([id,name,prob,type])=>({id,name,prob,type,group:GROUP_OF[id],order:(GROUPS_DEFAULT.find(g=>g[0]===GROUP_OF[id])[2]).indexOf(id),updatedAt:t}));
+  const groups=GROUPS_DEFAULT.map(([id,name],i)=>({id,name,order:i,updatedAt:t}));
   const lines=[['l1','Solar FV'],['l3','Electromovilidad']].map(([id,name],i)=>({id,name,color:PALETTE[i*2],order:i,updatedAt:t}));
-  return {name:'CRM Nuevos Negocios',uf:40000,usd:950,users,stages,lines,updatedAt:t};
+  return {name:'CRM Nuevos Negocios',uf:40000,usd:950,users,stages,groups,lines,stageModel:3,updatedAt:t};
 }
 function oldStamp(o){if(Array.isArray(o))o.forEach(oldStamp);else if(o&&typeof o==='object'){if('updatedAt' in o)o.updatedAt=1;Object.values(o).forEach(oldStamp);}return o;}
 function nextUserColor(){const used=new Set(live((db&&db.settings&&db.settings.users)||[]).map(u=>String(u.color||'').toLowerCase()));return PALETTE.find(c=>!used.has(c.toLowerCase()))||PALETTE[live(db.settings.users).length%PALETTE.length];}
 function planText(a){const l=(ACT_TYPES[a.type]||['','actividad'])[1];return `planificó: ${l.toLowerCase()}${a.title&&a.title!==l?` «${a.title}»`:''} para el ${fdate(a.due)}`;}
+// Migración a etapas principales + sub-etapas (una sola vez: si el CRM todavía no tiene grupos)
+function migrateGroups(d){
+  const s=d.settings, m=s.stageModel||0;if(m>=3)return;const t=Date.now();
+  if(m<2){ // v2: etapas principales + sub-etapas
+    if(!s.groups.length)s.groups=GROUPS_DEFAULT.map(([id,name],i)=>({id,name,order:i,updatedAt:t}));
+    if(!s.stages.find(x=>x.id==='epf'))s.stages.push({id:'epf',name:'Propuesta formal enviada',prob:60,type:'open',order:0,updatedAt:t});
+    const e3=s.stages.find(x=>x.id==='e3');if(e3&&e3.name==='Re-llamado realizado'){e3.name='Cliente contactado';e3.updatedAt=t;}
+    for(const [gid,,ids] of GROUPS_DEFAULT)ids.forEach((sid,k)=>{const st=s.stages.find(x=>x.id===sid);if(st&&!st.group){st.group=gid;st.order=k;st.updatedAt=t;}});
+    s.stages.forEach(st=>{if(!st.group){st.group=st.type==='won'?'g5':st.type==='lost'?'g6':'g1';st.order=50+(st.order||0);st.updatedAt=t;}});
+  }
+  // v3: «Propuesta formal enviada» pasa a ser la primera sub-etapa de Negociación; «Negociación (P2 enviada)» → «En conversación»
+  const g3=s.groups.find(g=>g.id==='g3');if(g3&&!g3.deleted){g3.deleted=true;g3.updatedAt=t;}
+  const set=(id,o)=>{const st=s.stages.find(x=>x.id===id);if(st){Object.assign(st,o);st.updatedAt=t;}};
+  set('epf',{group:'g4',order:0});set('e7',{order:1});set('esb',{order:2});
+  const e7=s.stages.find(x=>x.id==='e7');if(e7&&e7.name==='Negociación (P2 enviada)')e7.name='En conversación';
+  s.stageModel=3;s.updatedAt=Math.max(s.updatedAt||0,t);
+}
+// Áreas de Nuevos Negocios (cada una con su propio pipeline). Se crean una sola vez.
+function migrateUnits(d){const s=d.settings;if((s.unitModel||0)>=1)return;const t=Date.now();
+  UNITS_DEFAULT.forEach(([id,name,icon],i)=>{if(!s.units.find(u=>u.id===id))s.units.push({id,name,icon,order:i,updatedAt:t});});
+  s.unitModel=1;s.updatedAt=Math.max(s.updatedAt||0,t);}
 function blankDb(settings){return {version:1,settings:settings||baseSettings(),projects:[],accounts:[],contacts:[],activities:[]};}
 function demoDb(){
   const db=blankDb(), t=now(), T=today(), day=864e5;
@@ -348,7 +436,8 @@ function demoDb(){
 }
 function normalize(d){
   d.version=1;d.settings=d.settings||baseSettings();
-  for(const k of ['users','stages','lines','origins','reasons'])d.settings[k]=d.settings[k]||[];
+  for(const k of ['users','stages','lines','origins','reasons','groups','units'])d.settings[k]=d.settings[k]||[];
+  migrateGroups(d);migrateUnits(d);
   for(const k of ['projects','accounts','contacts','activities'])d[k]=d[k]||[];
   for(const p of d.projects){p.notes=p.notes||[];p.checklist=p.checklist||[];p.tags=p.tags||[];p.currency=p.currency||'CLP';}
   return d;
@@ -357,16 +446,31 @@ function normalize(d){
 /* ---------- estado ---------- */
 let db=null, me=ls.get(MEKEY)||'', dirty=false, pendingRender=false, dragId=null;
 let gh=null; try{gh=JSON.parse(ls.get(GHKEY)||'null')}catch(e){gh=null}
-let ui=Object.assign({view:'pipeline',q:'',owner:'',line:'',origin:'',reason:'',probMin:40,kwpThr:200,since:'',sinceMode:'all',showClosed:true,sort:{k:'closeDate',d:1},acc:null,showDone:false},(()=>{try{return JSON.parse(ls.get(UIKEY)||'{}')}catch(e){return {}}})());
+let ui=Object.assign({view:'pipeline',q:'',owner:'',line:'',origin:'',reason:'',probMin:40,kwpThr:200,calMode:'week',calDate:'',calDone:true,exp:{},unit:'solar',navClosed:{gnl:true,med:true},cli:'',kwpf:'',region:'',since:'',sinceMode:'all',showClosed:true,sort:{k:'closeDate',d:1},acc:null,showDone:false},(()=>{try{return JSON.parse(ls.get(UIKEY)||'{}')}catch(e){return {}}})());
 ui.open=null;
 const sync$={busy:false,queued:false,last:null,err:null,timer:null};
 
 const live=a=>(a||[]).filter(x=>!x.deleted);
 const S=()=>db.settings;
 const find=(arr,id)=>(arr||[]).find(x=>x.id===id);
-const stages=()=>live(S().stages).sort((a,b)=>a.order-b.order);
+const groupIdOf=s=>(s&&(s.group||GROUP_OF[s.id]))||(s&&s.type==='won'?'g5':s&&s.type==='lost'?'g6':'g1');
+const unitOf=x=>(x&&x.unit)||'solar';
+const units=()=>live(S().units||[]).sort((a,b)=>a.order-b.order);
+const curUnit=()=>find(S().units||[],ui.unit)||units()[0]||{id:'solar',name:'Solar y Electromovilidad',icon:'☀️'};
+const groups=()=>live(S().groups||[]).filter(g=>unitOf(g)===ui.unit).sort((a,b)=>a.order-b.order);
+const gOrd=s=>{const g=find(S().groups||[],groupIdOf(s));return g&&!g.deleted?g.order:999;};
+const stages=()=>{const gs=new Set(groups().map(g=>g.id));return live(S().stages).filter(s=>gs.has(groupIdOf(s))).sort((a,b)=>(gOrd(a)-gOrd(b))||(a.order-b.order));};
+const stagesOfGroup=gid=>stages().filter(s=>groupIdOf(s)===gid);
+const groupOf=s=>{const g=find(S().groups||[],groupIdOf(s));return g&&!g.deleted?g:{id:groupIdOf(s),name:s?s.name:'?',order:999};};
+const groupType=g=>{const st=stagesOfGroup(g.id);return st.length&&st.every(x=>x.type==='won')?'won':st.length&&st.every(x=>x.type==='lost')?'lost':'open';};
+const stageRank=s=>gOrd(s)*1000+(s.order||0);
+const regionOf=p=>{if(p.region!==undefined&&p.region!==null)return p.region;const c=String(accOf(p.accountId)?.city||'').trim();return REGIONS.find(r=>r.toLowerCase()===c.toLowerCase())||'';};
+const regionOpts=(sel,empty)=>(empty!==undefined?`<option value="">${empty}</option>`:'')+REGIONS.map(r=>`<option ${r===sel?'selected':''}>${esc(r)}</option>`).join('');
+const isActive=p=>(+p.kwp>0)||(+p.value>0); // activo = tiene potencia o monto (evaluado)
 const users=()=>live(S().users).sort((a,b)=>a.name.localeCompare(b.name,'es'));
-const lines=()=>live(S().lines).sort((a,b)=>a.order-b.order);
+const lines=()=>live(S().lines).filter(l=>unitOf(l)===ui.unit).sort((a,b)=>a.order-b.order);
+const inUnit=p=>unitOf(p)===ui.unit;
+const actInUnit=a=>{const p=projOf(a.projectId);return p?inUnit(p):true;};
 const stageOf=p=>find(S().stages,p.stage)||stages()[0]||{name:'?',prob:0,type:'open'};
 const userOf=id=>find(S().users,id);
 const lineOf=id=>find(S().lines,id);
@@ -396,7 +500,7 @@ const originRec=name=>find(S().origins||[],'o_'+slug(name));
 function originCart(name){const n=String(name||'').trim();if(!n)return false;const r=originRec(n);if(r&&!r.deleted)return !!r.cart;return !NONCART_DEFAULT.includes(n.toLowerCase());}
 function setOriginCart(name,cart){const n=String(name||'').trim();if(!n)return;S().origins=S().origins||[];let r=originRec(n);
   if(!r){r={id:'o_'+slug(n),name:n};S().origins.push(r);}r.cart=!!cart;r.deleted=false;touch(r);}
-const isCart=p=>originCart(p.origin);
+const isCart=p=>!!p.abastible&&!!p.cart; // carterizado = casilla «¿Cliente carterizado?» del proyecto
 function allOrigins(){return [...new Set([...origins(),...live(S().origins||[]).map(o=>o.name)])].sort((a,b)=>a.localeCompare(b,'es'));}
 /* ---------- motivos de cierre (pérdida / ganado) ---------- */
 const reasonField=k=>k==='won'?'wonReason':'lostReason';
@@ -460,16 +564,21 @@ function sinceOk(p){
 }
 function sinceBar(ps){
   if(!sinceMs())return '';
-  const all=live(db.projects).filter(p=>(!ui.owner||p.owner===ui.owner)&&(!ui.line||p.line===ui.line)&&(!ui.origin||(p.origin||'')===ui.origin)&&matchQ(projText(p))).map(changeInfo).filter(Boolean);
+  const all=live(db.projects).filter(p=>(!ui.owner||p.owner===ui.owner)&&(!ui.line||p.line===ui.line)&&(!ui.origin||(p.origin||'')===ui.origin)&&matchQ(projText(p))&&inUnit(p)&&cliOk(p)&&kwpOk(p)&&regOk(p)&&reasonOk(p)).map(changeInfo).filter(Boolean);
   const n=k=>all.filter(c=>c.kind===k).length;
   return `<div class="sincebar note">Desde el <b>${fdate(ui.since)}</b>: <span class="chg new">🆕 ${n('new')} nuevo(s)</span><span class="chg">↗ ${n('stage')} cambiaron de etapa</span><span class="chg upd">✎ ${n('upd')} con otros cambios</span><span class="grow"></span><span class="muted small">Mostrando ${ps.length}</span></div>`;
 }
 function filtered(){
   return live(db.projects).filter(p=>(!ui.owner||p.owner===ui.owner)&&(!ui.line||p.line===ui.line)&&(!ui.origin||(p.origin||'')===ui.origin)&&
-    matchQ(projText(p))&&sinceOk(p)&&reasonOk(p));
+    matchQ(projText(p))&&sinceOk(p)&&reasonOk(p)&&inUnit(p)&&cliOk(p)&&kwpOk(p)&&regOk(p));
 }
+function regOk(p){if(!ui.region)return true;const r=regionOf(p);return ui.region==='__none'?!r:r===ui.region;}
+const CLI_OPTS=[['','Todos los clientes'],['abas','Clientes Abastible'],['abas-cart','Abastible carterizados'],['abas-nocart','Abastible no carterizados'],['noabas','No son clientes Abastible']];
+function cliOk(p){const a=!!p.abastible,c=a&&!!p.cart;switch(ui.cli){case 'abas':return a;case 'abas-cart':return c;case 'abas-nocart':return a&&!c;case 'noabas':return !a;default:return true;}}
+const KWP_OPTS=[['','Todas las potencias'],['0-50','Menos de 50 kWp'],['50-100','50 a 100 kWp'],['100-200','100 a 200 kWp'],['200-500','200 a 500 kWp'],['500-','500 kWp o más'],['none','Sin potencia']];
+function kwpOk(p){if(!ui.kwpf)return true;const k=+p.kwp||0;if(ui.kwpf==='none')return !(k>0);const [a,b]=ui.kwpf.split('-');return k>0&&k>=(+a||0)&&(b===''||b===undefined||k<+b);}
 function reasonOk(p){if(!ui.reason)return true;const i=ui.reason.indexOf(':'),k=ui.reason.slice(0,i),n=ui.reason.slice(i+1);return stageOf(p).type===k&&reasonKey(p,k)===n;}
-function projText(p){const c=contactOf(p.contactId);return [p.title,accOf(p.accountId)?.name,p.description,p.origin,(p.tags||[]).join(' '),c?.name,c?.email,c?.phone].join(' ');}
+function projText(p){const c=contactOf(p.contactId);return [p.title,accOf(p.accountId)?.name,p.description,p.origin,regionOf(p),(p.tags||[]).join(' '),c?.name,c?.email,c?.phone].join(' ');}
 
 /* ---------- piezas de UI ---------- */
 function avatar(u,size){if(!u)return '<span class="av" style="background:var(--surface-3);color:var(--text-2)">?</span>';return `<span class="av" title="${esc(u.name)}" style="background:${u.color};color:${ink(u.color)}${size?`;width:${size}px;height:${size}px`:''}">${esc(initials(u.name))}</span>`;}
@@ -496,16 +605,23 @@ const VIEWS={
   pipeline:['Pipeline','🗂️',()=>renderPipeline()],
   proyectos:['Proyectos','📋',()=>renderTable()],
   actividades:['Actividades','⏰',()=>renderActs()],
+  calendario:['Calendario','📅',()=>renderCal()],
   clientes:['Clientes','🏢',()=>renderClients()],
   ajustes:['Ajustes','⚙️',()=>renderSettings()]
 };
 function updateShell(){
   if(!VIEWS[ui.view])ui.view='pipeline';
-  document.title=S().name||'CRM';
+  document.title=(TEST_MODE?'🧪 PRUEBAS · ':'')+(S().name||'CRM');
   $('#wsName').textContent=S().name||'CRM';
-  const overdue=live(db.activities).filter(a=>!a.done&&a.due&&a.due<today()&&(!me||a.owner===me)).length;
-  $('#nav').innerHTML=Object.entries(VIEWS).map(([k,[l,ic]])=>`<button class="nav ${ui.view===k?'on':''}" data-act="view" data-v="${k}"><span class="ic">${ic}</span>${l}${k==='actividades'&&overdue?`<span class="badge" title="Tus actividades vencidas">${overdue}</span>`:''}</button>`).join('');
-  $('#vtitle').textContent=VIEWS[ui.view][0];
+  if(!find(S().units||[],ui.unit)&&units().length)ui.unit=units()[0].id;
+  const nc=ui.navClosed||{};
+  $('#nav').innerHTML=units().map(u=>{
+    const od=live(db.activities).filter(a=>!a.done&&a.due&&a.due<today()&&(!me||a.owner===me)&&((projOf(a.projectId)&&unitOf(projOf(a.projectId))===u.id)||(!projOf(a.projectId)&&u.id===units()[0]?.id))).length;
+    const np=live(db.projects).filter(p=>unitOf(p)===u.id&&isOpen(p)).length;
+    return `<div class="navu ${ui.unit===u.id&&ui.view!=='ajustes'?'cur':''}"><button class="navu-h" data-act="toggleNav" data-v="${u.id}"><span class="grow">${esc(u.name)}</span>${np?`<span class="muted small">${np}</span>`:''}<span class="chev">${nc[u.id]?'▸':'▾'}</span></button>
+      ${nc[u.id]?'':`<div class="navu-b">${Object.entries(VIEWS).filter(([k])=>k!=='ajustes').map(([k,[l,ic]])=>`<button class="nav ${ui.unit===u.id&&ui.view===k?'on':''}" data-act="view" data-v="${k}" data-u="${u.id}"><span class="ic">${ic}</span>${l}${k==='actividades'&&od?`<span class="badge" title="Tus actividades vencidas">${od}</span>`:''}</button>`).join('')}</div>`}</div>`;}).join('')
+    +`<div class="navsep"></div><button class="nav ${ui.view==='ajustes'?'on':''}" data-act="view" data-v="ajustes"><span class="ic">⚙️</span>Ajustes</button>`;
+  $('#vtitle').innerHTML=esc(VIEWS[ui.view][0])+(ui.view!=='ajustes'?` <span class="muted" style="font-weight:500;font-size:14px">· ${esc(curUnit().name)}</span>`:'');
   if(document.activeElement!==$('#meSel'))$('#meSel').innerHTML=(me&&userOf(me)&&!userOf(me).deleted?'':'<option value="">¿Quién eres?</option>')+userOpts(me);
   if(document.activeElement!==$('#fq'))$('#fq').value=ui.q;
   $('#fowner').innerHTML=userOpts(ui.owner,'Todos los responsables');
@@ -514,20 +630,26 @@ function updateShell(){
   $('#forigin').innerHTML='<option value="">Todos los orígenes</option>'+ors.map(o=>`<option value="${esc(o)}" ${o===ui.origin?'selected':''}>${esc(o)}</option>`).join('');
   $('#fclosed').checked=ui.showClosed;
   $('#filters').style.display=['ajustes','clientes'].includes(ui.view)?'none':'';
-  $('#fline').style.display=ui.view==='actividades'?'none':'';
-  $('#forigin').style.display=ui.view==='actividades'?'none':'';
+  $('#fline').style.display=['actividades','calendario'].includes(ui.view)?'none':'';
+  $('#forigin').style.display=['actividades','calendario'].includes(ui.view)?'none':'';
   {const cnt=k=>{const c={};live(db.projects).filter(p=>stageOf(p).type===k).forEach(p=>{const r=reasonKey(p,k);c[r]=(c[r]||0)+1;});return c;};
    const og=(k,lab)=>{const c=cnt(k);const names=[...new Set([...reasonList(k),...Object.keys(c)])];return `<optgroup label="${lab}">${names.map(n=>`<option value="${esc(k+':'+n)}" ${ui.reason===k+':'+n?'selected':''}>${esc(n)} (${c[n]||0})</option>`).join('')}</optgroup>`;};
    $('#freason').innerHTML=`<option value="">Todos los motivos</option>${og('lost','Motivo de pérdida')}${og('won','Motivo de ganado')}`;
    $('#freason').style.display=['pipeline','proyectos','panel'].includes(ui.view)?'':'none';$('#freason').classList.toggle('on',!!ui.reason);}
   $('#fclosedWrap').style.display=ui.view==='pipeline'?'':'none';
+  $('#fcli').innerHTML=CLI_OPTS.map(([v,l])=>`<option value="${v}" ${ui.cli===v?'selected':''}>${l}</option>`).join('');$('#fcli').classList.toggle('on',!!ui.cli);
+  $('#fkwp').innerHTML=KWP_OPTS.map(([v,l])=>`<option value="${v}" ${ui.kwpf===v?'selected':''}>${l}</option>`).join('');$('#fkwp').classList.toggle('on',!!ui.kwpf);
+  {const c={};live(db.projects).filter(inUnit).forEach(p=>{const r=regionOf(p)||'__none';c[r]=(c[r]||0)+1;});
+   $('#freg').innerHTML=`<option value="">Todas las regiones</option>${REGIONS.filter(r=>c[r]).map(r=>`<option value="${esc(r)}" ${ui.region===r?'selected':''}>${esc(r)} (${c[r]})</option>`).join('')}${c.__none?`<option value="__none" ${ui.region==='__none'?'selected':''}>Sin región (${c.__none})</option>`:''}${REGIONS.filter(r=>!c[r]).map(r=>`<option value="${esc(r)}" ${ui.region===r?'selected':''}>${esc(r)} (0)</option>`).join('')}`;
+   $('#freg').classList.toggle('on',!!ui.region);}
+  for(const id of ['#fcli','#fkwp','#freg'])$(id).style.display=['pipeline','proyectos','panel'].includes(ui.view)?'':'none';
   $('#sinceWrap').style.display=['pipeline','proyectos','panel'].includes(ui.view)?'':'none';
   $('#sinceWrap').classList.toggle('on',!!ui.since);
   if(document.activeElement!==$('#fsince'))$('#fsince').value=ui.since||'';
   $('#fsincemode').value=ui.sinceMode||'all';$('#fsincemode').style.display=ui.since?'':'none';$('#fsinceclr').style.display=ui.since?'':'none';
   if(ui.view==='clientes'){$('#filters').style.display='';$('#fowner').style.display='none';$('#fline').style.display='none';$('#forigin').style.display='none';}else $('#fowner').style.display='';
   updateSyncBadge();
-  ls.set(UIKEY,JSON.stringify({view:ui.view,q:ui.q,owner:ui.owner,line:ui.line,origin:ui.origin,reason:ui.reason,probMin:ui.probMin,kwpThr:ui.kwpThr,since:ui.since,sinceMode:ui.sinceMode,showClosed:ui.showClosed,sort:ui.sort,acc:ui.acc,showDone:ui.showDone}));
+  ls.set(UIKEY,JSON.stringify({view:ui.view,q:ui.q,owner:ui.owner,line:ui.line,origin:ui.origin,reason:ui.reason,probMin:ui.probMin,kwpThr:ui.kwpThr,calMode:ui.calMode,calDate:ui.calDate,calDone:ui.calDone,exp:ui.exp,unit:ui.unit,navClosed:ui.navClosed,cli:ui.cli,kwpf:ui.kwpf,region:ui.region,since:ui.since,sinceMode:ui.sinceMode,showClosed:ui.showClosed,sort:ui.sort,acc:ui.acc,showDone:ui.showDone}));
 }
 function renderView(){const v=$('#view');const st=v.scrollTop,sl=v.scrollLeft,cs=$$('.col-body').map(c=>c.scrollTop);v.innerHTML=VIEWS[ui.view][2]();v.scrollTop=st;v.scrollLeft=sl;$$('.col-body').forEach((c,i)=>{if(cs[i])c.scrollTop=cs[i];});}
 function render(){pendingRender=false;updateShell();renderView();renderDrawer();}
@@ -536,10 +658,10 @@ function renderSoft(){if(isTyping()||$('#modal.on')){pendingRender=true;return;}
 
 /* ---------- vista: panel ---------- */
 function kpi(l,v,s){return `<div class="kpi"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div><div class="kpi-s">${s||'&nbsp;'}</div></div>`;}
-function bars(rows,{fmt=mshort,color='var(--accent)'}={}){
+function bars(rows,{fmt=mshort,color='var(--accent)',lw=150,rw=150}={}){
   if(!rows.length)return '<div class="muted small">Sin datos.</div>';
   const max=Math.max(1,...rows.map(r=>r.v));
-  return `<div class="bars">${rows.map(r=>`<div class="bar-row" ${r.act?`data-act="${r.act}" data-v="${esc(r.av)}"`:''} data-tip="${esc(r.tip||(r.label+': '+fmt(r.v)))}"><div class="bar-l">${r.dot?`<i class="dot" style="background:${r.dot}"></i>`:''}${esc(r.label)}</div><div class="bar-track"><div class="bar" style="width:${r.v>0?Math.max(.6,r.v/max*100).toFixed(1):0}%;background:${r.color||color}"></div></div><div class="bar-v">${fmt(r.v)}${r.sub?` <span class="muted small">${esc(r.sub)}</span>`:''}</div></div>`).join('')}</div>`;
+  return `<div class="bars">${rows.map(r=>`<div class="bar-row" style="grid-template-columns:${lw}px 1fr ${rw}px" ${r.act?`data-act="${r.act}" data-v="${esc(r.av)}"`:''} data-tip="${esc(r.tip||(r.label+': '+fmt(r.v)))}"><div class="bar-l">${r.dot?`<i class="dot" style="background:${r.dot}"></i>`:''}${esc(r.label)}</div><div class="bar-track"><div class="bar" style="width:${r.v>0?Math.max(.6,r.v/max*100).toFixed(1):0}%;background:${r.color||color}"></div></div><div class="bar-v">${fmt(r.v)}${r.sub?` <span class="muted small">${esc(r.sub)}</span>`:''}</div></div>`).join('')}</div>`;
 }
 function kpiX(l,v,s,extra){return `<div class="kpi"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div><div class="kpi-s">${s||'&nbsp;'}</div>${extra?`<div class="kpi-x">${extra}</div>`:''}</div>`;}
 function renderPanel(){
@@ -547,36 +669,43 @@ function renderPanel(){
   const won=ps.filter(p=>stageOf(p).type==='won'), lost=ps.filter(p=>stageOf(p).type==='lost');
   const wonY=won.filter(p=>(p.closedAt||'').startsWith(Y)), lostY=lost.filter(p=>(p.closedAt||'').startsWith(Y));
   const sum=(a,f)=>a.reduce((s,p)=>s+f(p),0);
-  const acts=live(db.activities).filter(a=>!a.done&&(!ui.owner||a.owner===ui.owner));
+  const acts=live(db.activities).filter(a=>!a.done&&(!ui.owner||a.owner===ui.owner)&&actInUnit(a));
   const overdue=acts.filter(a=>a.due&&a.due<today());
   const noAct=open.filter(p=>!nextAct(p));
   const rate=(wonY.length+lostY.length)?Math.round(wonY.length/(wonY.length+lostY.length)*100)+' %':'—';
-  const X=probMin(), T=kwpThr(), hot=open.filter(p=>probOf(p)>=X);
+  const act=open.filter(isActive), evalu=open.filter(p=>!isActive(p));
+  const X=probMin(), T=kwpThr(), hot=act.filter(p=>probOf(p)>=X), wonYA=wonY.filter(isActive);
+  const wk=Date.now()-7*864e5;
+  const newW=ps.filter(p=>realTs(p.createdAt)>=wk);
+  const PROP_NAMES=new Set(['propuesta formal enviada','en conversación','en conversacion','negociación (p2 enviada)','propuesta 2 enviada',
+    ...['epf','e7'].map(id=>String(find(S().stages,id)?.name||'').toLowerCase())]);
+  const propW=ps.filter(p=>['epf','e7'].includes(p.stage)&&stageMoves(p,wk).some(m=>PROP_NAMES.has(String(m.to).toLowerCase()))).length;
   const row=(l,list)=>`<span>${l}</span><span><b>${mshort(sum(list,toCLP))}</b> (${list.length})</span>`;
-  const seg=list=>{const b=list.filter(big),sm=list.filter(small),nk=list.filter(p=>!(+p.kwp>0));
-    return row('Carterizados',list.filter(isCart))+row('No carterizados',list.filter(p=>!isCart(p)))+'<span class="sep"></span>'+row(`≥ ${nf2.format(T)} kWp`,b)+row(`&lt; ${nf2.format(T)} kWp`,sm)+(nk.length?row('Sin potencia',nk):'');};
+  const seg=list=>row('Carterizados',list.filter(isCart))+row('No carterizados',list.filter(p=>!isCart(p)))+'<span class="sep"></span>'+row(`≥ ${nf2.format(T)} kWp`,list.filter(big))+row(`&lt; ${nf2.format(T)} kWp`,list.filter(small));
+  const crow=(l,n,tip)=>`<span title="${tip||''}">${l}</span><span><b>${n}</b></span>`;
+  const openTxt=crow('Activos',act.length,'Tienen potencia o monto (ya evaluados)')+crow('En evaluación',evalu.length,'Sin potencia ni monto todavía')+'<span class="sep"></span>'+crow('Nuevos (7 días)',newW.length,'Proyectos que ingresaron en los últimos 7 días')+crow('Propuestas enviadas (7 días)',propW,'Proyectos que hoy están en «Propuesta formal enviada» o «En conversación» y llegaron ahí en los últimos 7 días');
   const avg=list=>{const k=list.filter(p=>+p.kwp>0);return k.length?sum(k,p=>+p.kwp)/k.length:0;};
-  const withK=open.filter(p=>+p.kwp>0);
+  const withK=act.filter(p=>+p.kwp>0);
   const arow=(l,list)=>`<span>${l}</span><span><b>${list.length?nf2.format(Math.round(avg(list)*10)/10)+' kWp':'—'}</b> (${list.length})</span>`;
-  const avgTxt=arow(`≥ ${nf2.format(T)} kWp`,open.filter(big))+arow(`&lt; ${nf2.format(T)} kWp`,open.filter(small))+'<span class="sep"></span>'+arow('Carterizados',withK.filter(isCart))+arow('No carterizados',withK.filter(p=>!isCart(p)));
-  const byStage=stages().filter(s=>s.type==='open').map(s=>{const it=open.filter(p=>p.stage===s.id);return {label:s.name,v:sum(it,toCLP),sub:`(${it.length})`,tip:`${s.name}: ${money(sum(it,toCLP))} · ${it.length} proyecto(s)`};});
-  const byLine=lines().map(l=>{const it=open.filter(p=>p.line===l.id);return {label:l.name,v:sum(it,toCLP),dot:l.color,color:l.color,sub:`(${it.length})`,tip:`${l.name}: ${money(sum(it,toCLP))} · ${it.length} proyecto(s)`};}).filter(r=>r.v>0||r.sub!=='(0)');
+  const avgTxt=arow(`≥ ${nf2.format(T)} kWp`,act.filter(big))+arow(`&lt; ${nf2.format(T)} kWp`,act.filter(small))+'<span class="sep"></span>'+arow('Carterizados',withK.filter(isCart))+arow('No carterizados',withK.filter(p=>!isCart(p)));
+  const byStage=groups().filter(g=>groupType(g)==='open').map(g=>{const st=stagesOfGroup(g.id),inG=p=>st.some(s=>s.id===p.stage),a=act.filter(inG),e=evalu.filter(inG);
+    return {label:g.name,v:sum(a,toCLP),sub:`(${a.length} act. · ${e.length} eval.)`,tip:`${g.name}: ${money(sum(a,toCLP))} · ${a.length} activos · ${e.length} en evaluación — `+st.map(s=>`${s.name}: ${open.filter(p=>p.stage===s.id).length}`).join(' · ')};});
+  const byLine=lines().map(l=>{const it=act.filter(p=>p.line===l.id);return {label:l.name,v:sum(it,toCLP),dot:l.color,color:l.color,sub:`(${it.length})`,tip:`${l.name}: ${money(sum(it,toCLP))} · ${it.length} proyecto(s)`};}).filter(r=>r.v>0||r.sub!=='(0)');
   const oc={};ps.forEach(p=>{const o=p.origin||'Sin origen';(oc[o]=oc[o]||{n:0,open:0,won:0,v:0});oc[o].n++;if(isOpen(p)){oc[o].open++;oc[o].v+=toCLP(p);}if(stageOf(p).type==='won')oc[o].won++;});
-  const byOrigin=Object.entries(oc).sort((a,b)=>b[1].n-a[1].n).map(([k,x])=>({label:(originCart(k)?'':'○ ')+k,v:x.n,sub:`(${x.open} ab.)`,tip:`${k} (${originCart(k)?'carterizado':'no carterizado'}): ${x.n} proyecto(s) · ${x.open} abiertos (${mshort(x.v)}) · ${x.won} ganados`}));
+  const byOrigin=Object.entries(oc).sort((a,b)=>b[1].n-a[1].n).map(([k,x])=>({label:k,v:x.n,sub:`(${x.open} ab.)`,tip:`${k}: ${x.n} proyecto(s) · ${x.open} abiertos (${mshort(x.v)}) · ${x.won} ganados`}));
   const rbars=(list,k,color)=>{const c={};list.forEach(p=>{const r=reasonKey(p,k);c[r]=(c[r]||0)+1;});return bars(Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([n,v])=>({label:n,v,act:'pickReason',av:k+':'+n,tip:`${n}: ${v} proyecto(s) · clic para filtrar`})),{fmt:n=>String(n),color});};
   const upcoming=open.filter(p=>p.closeDate&&p.closeDate<=addDays(today(),60)).sort((a,b)=>a.closeDate.localeCompare(b.closeDate)).slice(0,8);
-  const team=users().map(u=>{const o=open.filter(p=>p.owner===u.id), h=hot.filter(p=>p.owner===u.id);return `<tr data-act="filterOwner" data-v="${u.id}"><td><span style="display:inline-flex;gap:8px;align-items:center">${avatar(u)}${esc(u.name)}</span></td><td class="num">${o.length}</td><td class="num">${mshort(sum(o,toCLP))}</td><td class="num">${mshort(sum(h,toCLP))} <span class="muted small">(${h.length})</span></td><td class="num">${mshort(sum(wonY.filter(p=>p.owner===u.id),toCLP))}</td><td class="num">${(()=>{const n=overdue.filter(a=>a.owner===u.id).length;return n?`<span class="pill bad">⚠ ${n}</span>`:'0';})()}</td></tr>`;}).join('');
-  const nNon=allOrigins().filter(o=>!originCart(o)).length;
+  const team=users().map(u=>{const oa=open.filter(p=>p.owner===u.id), o=act.filter(p=>p.owner===u.id), h=hot.filter(p=>p.owner===u.id);return `<tr data-act="filterOwner" data-v="${u.id}"><td><span style="display:inline-flex;gap:8px;align-items:center">${avatar(u)}${esc(u.name)}</span></td><td class="num">${oa.length}</td><td class="num">${o.length}</td><td class="num">${mshort(sum(o,toCLP))}</td><td class="num">${mshort(sum(h,toCLP))} <span class="muted small">(${h.length})</span></td><td class="num">${mshort(sum(wonY.filter(p=>p.owner===u.id),toCLP))}</td><td class="num">${(()=>{const n=overdue.filter(a=>a.owner===u.id).length;return n?`<span class="pill bad">⚠ ${n}</span>`:'0';})()}</td></tr>`;}).join('');
   return `${sinceBar(ps)}
   <div class="pbar note"><label>Probabilidad mínima <input type="number" id="pmin" min="0" max="100" value="${X}"> %</label>
     <label>Umbral de potencia <input type="text" inputmode="decimal" id="kthr" value="${nf2.format(T)}"> kWp</label>
-    <button class="btn sm" data-act="originsModal">⚙ Orígenes carterizados <span class="muted small">(${nNon} no carterizados)</span></button>
     ${ui.reason?`<span class="chg">Motivo: ${esc(ui.reason.split(':').slice(1).join(':'))} <button class="icon-btn" data-act="clearReason" title="Quitar">✕</button></span>`:''}</div>
   <div class="kpis k4">
-    ${kpiX('Pipeline abierto',mshort(sum(open,toCLP)),`${open.length} proyecto(s) abiertos`,seg(open))}
-    ${kpiX(`Prob. de cierre ≥ ${X} %`,mshort(sum(hot,toCLP)),`${hot.length} proyecto(s)`,seg(hot))}
-    ${kpiX(`Ganado ${Y}`,mshort(sum(wonY,toCLP)),`${wonY.length} proyecto(s)`,seg(wonY))}
-    ${kpiX('Potencia promedio (abiertos)',withK.length?nf2.format(Math.round(avg(open)*10)/10)+' kWp':'—',`${withK.length} proyectos abiertos con potencia`,avgTxt)}
+    ${kpiX('Proyectos abiertos',String(open.length),'en el pipeline',openTxt)}
+    ${kpiX('Pipeline activo',mshort(sum(act,toCLP)),`${act.length} proyecto(s) activos`,seg(act))}
+    ${kpiX(`Prob. de cierre ≥ ${X} %`,mshort(sum(hot,toCLP)),`${hot.length} proyecto(s) activos`,seg(hot))}
+    ${kpiX(`Ganado ${Y}`,mshort(sum(wonYA,toCLP)),`${wonYA.length} proyecto(s)`,seg(wonYA))}
+    ${kpiX('Potencia promedio',withK.length?nf2.format(Math.round(avg(act)*10)/10)+' kWp':'—',`${withK.length} proyectos activos`,avgTxt)}
   </div>
   <div class="kpis">
     ${kpi(`Tasa de cierre ${Y}`,rate,`${wonY.length} ganados · ${lostY.length} perdidos`)}
@@ -584,11 +713,11 @@ function renderPanel(){
     ${kpi('Sin próxima actividad',noAct.length?`<span style="color:var(--warn)">${noAct.length}</span>`:'0','proyectos abiertos sin seguimiento')}
   </div>
   <div class="grid2">
-    <div class="box"><h3>Pipeline abierto por etapa (CLP)</h3>${bars(byStage)}</div>
-    <div class="box"><h3>Pipeline abierto por línea de negocio (CLP)</h3>${bars(byLine)}</div>
-    <div class="box" style="grid-column:1/-1"><h3>Equipo</h3><div class="tbl-wrap" style="border:0"><table><thead><tr><th>Responsable</th><th class="num">Abiertos</th><th class="num">Pipeline</th><th class="num">Prob. ≥ ${X} %</th><th class="num">Ganado ${Y}</th><th class="num">Act. vencidas</th></tr></thead><tbody>${team}</tbody></table></div></div>
+    <div class="box" style="grid-column:1/-1"><h3>Pipeline activo por etapa (CLP)</h3>${bars(byStage,{lw:230,rw:250})}</div>
+    <div class="box"><h3>Pipeline activo por línea de negocio (CLP)</h3>${bars(byLine)}</div>
+    <div class="box" style="grid-column:1/-1"><h3>Equipo</h3><div class="tbl-wrap" style="border:0"><table><thead><tr><th>Responsable</th><th class="num">Abiertos</th><th class="num">Activos</th><th class="num">Pipeline activo</th><th class="num">Prob. ≥ ${X} %</th><th class="num">Ganado ${Y}</th><th class="num">Act. vencidas</th></tr></thead><tbody>${team}</tbody></table></div></div>
     <div class="box"><h3>Cierres estimados próximos 60 días</h3>${upcoming.length?upcoming.map(p=>`<div class="list-row" data-act="open" data-id="${p.id}"><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p.title)}</div><div class="muted small">${esc(accOf(p.accountId)?.name||'Sin cliente')} · ${esc(stageOf(p).name)}</div></div><div style="text-align:right"><div class="money">${mshort(toCLP(p))}</div><div class="small ${p.closeDate<today()?'':'muted'}" ${p.closeDate<today()?'style="color:var(--bad)"':''}>${p.closeDate<today()?'⚠ ':''}${fdate(p.closeDate)}</div></div>${avatar(userOf(p.owner))}</div>`).join(''):'<div class="muted small">Nada en los próximos 60 días.</div>'}</div>
-    <div class="box"><h3>Proyectos por origen <span class="muted small">(○ = no carterizado)</span></h3>${bars(byOrigin,{fmt:n=>String(n)})}</div>
+    <div class="box"><h3>Proyectos por origen</h3>${bars(byOrigin,{fmt:n=>String(n)})}</div>
     <div class="box"><h3>Motivos de pérdida <span class="muted small">(clic para filtrar)</span></h3>${rbars(lost,'lost','var(--bad)')}</div>
     <div class="box"><h3>Motivos de ganado <span class="muted small">(clic para filtrar)</span></h3>${rbars(won,'won','var(--ok)')}</div>
   </div>`;
@@ -598,34 +727,42 @@ function renderPanel(){
 function card(p){
   const a=accOf(p.accountId), l=lineOf(p.line), u=userOf(p.owner), na=nextAct(p), ck=live(p.checklist), done=ck.filter(x=>x.done).length;
   return `<div class="card" draggable="true" data-id="${p.id}" data-act="open">
-    ${ui.since?`<div>${changeBadge(p)}</div>`:''}<div class="card-t">${esc(p.title)}</div>
+    ${ui.since?`<div>${changeBadge(p)}</div>`:''}${!(ui.exp||{})[groupIdOf(stageOf(p))]&&stagesOfGroup(groupIdOf(stageOf(p))).length>1?`<div><span class="stgpill" title="Sub-etapa">${esc(stageOf(p).name)}</span></div>`:''}<div class="card-t">${esc(p.title)}</div>
     ${a&&a.name.trim().toLowerCase()!==p.title.trim().toLowerCase()?`<div class="card-a">${esc(a.name)}</div>`:''}
     <div class="card-row">${toCLP(p)?`<span class="money">${mshort(toCLP(p))}</span>`:'<span class="muted small">Sin monto</span>'}${p.currency!=='CLP'&&p.value?`<span class="muted small">${nf2.format(p.value)} ${p.currency}</span>`:''}${p.kwp?`<span class="muted small">· ${fkwp(p.kwp)}</span>`:''}<span class="grow"></span>${stars(p.priority)}</div>
-    <div class="card-row">${chip(l)}${p.origin?`<span class="chip" title="Origen${isCart(p)?' carterizado':' no carterizado'}">↳ ${esc(p.origin)}${isCart(p)?'':' ○'}</span>`:''}</div>
+    <div class="card-row">${chip(l)}${p.abastible?`<span class="chip" title="Cliente Abastible${p.cart?' carterizado':''}">🅰${p.cart?' cart.':''}</span>`:''}${p.origin?`<span class="chip" title="Origen">↳ ${esc(p.origin)}</span>`:''}</div>
     ${['lost','won'].includes(stageOf(p).type)?`<div class="card-row"><span class="pill small ${stageOf(p).type==='won'?'ok':'bad'}" title="Motivo">${esc(reasonKey(p,stageOf(p).type))}</span></div>`:''}
     <div class="card-row">${na?dueBadge(na):(isOpen(p)?'<span class="pill warn small" title="Sin próxima actividad planificada">⚠ Sin actividad</span>':'')}${ck.length?`<span class="pill small" title="Checklist">☑ ${done}/${ck.length}</span>`:''}<span class="grow"></span>${avatar(u)}</div>
   </div>`;
 }
 function renderPipeline(){
-  const ps=filtered();
-  const cols=stages().filter(s=>ui.showClosed||s.type==='open');
-  if(!cols.length)return '<div class="empty">No hay etapas configuradas. Ve a Ajustes.</div>';
-  return `${sinceBar(ps)}<div class="board" style="${ui.since?'height:calc(100% - 46px)':''}">${cols.map(s=>{
-    const items=ps.filter(p=>p.stage===s.id).sort((a,b)=>(b.priority||0)-(a.priority||0)||(a.closeDate||'9').localeCompare(b.closeDate||'9'));
-    const tot=items.reduce((x,p)=>x+toCLP(p),0);
-    return `<div class="col ${s.type}" data-stage="${s.id}">
-      <div class="col-h"><span>${esc(s.name)}</span><span class="count">${items.length}</span></div>
-      <div class="col-sub">${mshort(tot)}${s.type==='open'?` · ${s.prob}% prob.`:s.type==='won'?' · ganados':' · perdidos'}</div>
-      <div class="col-body">${items.map(card).join('')||'<div class="empty-col">Arrastra proyectos aquí</div>'}</div>
-      ${s.type==='open'?`<button class="add-in-col" data-act="newProject" data-stage="${s.id}">+ Agregar</button>`:''}
-    </div>`;}).join('')}</div>`;
+  const ps=filtered(), ex=ui.exp||{};
+  const gs=groups().map(g=>({g,st:stagesOfGroup(g.id),t:groupType(g)})).filter(x=>x.st.length&&(ui.showClosed||x.t==='open'));
+  if(!gs.length)return `<div class="empty"><h3 style="margin:6px 0">${esc(curUnit().name)}</h3>Esta área todavía no tiene etapas ni proyectos.<br>Define sus etapas principales y sub-etapas en <a href="#" data-act="view" data-v="ajustes">Ajustes</a>.</div>`;
+  const sortI=a=>a.sort((a,b)=>(b.priority||0)-(a.priority||0)||(a.closeDate||'9').localeCompare(b.closeDate||'9'));
+  const html=gs.map(({g,st,t})=>{
+    const all=sortI(ps.filter(p=>st.some(s=>s.id===p.stage))), tot=all.reduce((x,p)=>x+toCLP(p),0);
+    if(ex[g.id]&&st.length>1){
+      return `<div class="grp"><div class="grp-h"><button class="icon-btn" data-act="toggleGroup" data-v="${g.id}" title="Contraer sub-etapas">⤡</button><span>${esc(g.name)}</span><span class="muted small" style="font-weight:500">${mshort(tot)}</span><span class="count">${all.length}</span></div><div class="grp-cols">${st.map(s=>{
+        const items=all.filter(p=>p.stage===s.id), tt=items.reduce((x,p)=>x+toCLP(p),0);
+        return `<div class="col ${s.type}" data-stage="${s.id}"><div class="col-h"><span>${esc(s.name)}</span><span class="count">${items.length}</span></div>
+          <div class="col-sub">${mshort(tt)}${s.type==='open'?` · ${s.prob}% prob.`:''}</div>
+          <div class="col-body">${items.map(card).join('')||'<div class="empty-col">Arrastra proyectos aquí</div>'}</div>
+          ${s.type==='open'?`<button class="add-in-col" data-act="newProject" data-stage="${s.id}">+ Agregar</button>`:''}</div>`;}).join('')}</div></div>`;
+    }
+    return `<div class="col g ${t}" data-group="${g.id}"><div class="col-h"><span>${esc(g.name)}</span><span class="count">${all.length}</span>${st.length>1?`<button class="icon-btn" data-act="toggleGroup" data-v="${g.id}" title="Expandir sub-etapas (${st.map(s=>esc(s.name)).join(', ')})">⤢</button>`:''}</div>
+      <div class="col-sub">${mshort(tot)}${t==='won'?' · ganados':t==='lost'?' · perdidos':''}</div>
+      <div class="col-body">${all.map(card).join('')||'<div class="empty-col">Arrastra proyectos aquí</div>'}</div>
+      ${t==='open'?`<button class="add-in-col" data-act="newProject" data-stage="${st[0].id}">+ Agregar</button>`:''}</div>`;
+  }).join('');
+  return `${sinceBar(ps)}<div class="board" style="${ui.since?'height:calc(100% - 46px)':''}">${html}</div>`;
 }
 
 /* ---------- vista: tabla ---------- */
 const COLS=[
   {k:'title',l:'Proyecto',v:p=>p.title.toLowerCase()},
   {k:'account',l:'Cliente',v:p=>(accOf(p.accountId)?.name||'').toLowerCase()},
-  {k:'stage',l:'Etapa',v:p=>stageOf(p).order},
+  {k:'stage',l:'Etapa',v:p=>stageRank(stageOf(p))},
   {k:'line',l:'Línea',v:p=>lineOf(p.line)?.name||''},
   {k:'origin',l:'Origen',v:p=>(p.origin||'').toLowerCase()},
   {k:'owner',l:'Responsable',v:p=>userName(p.owner)},
@@ -646,7 +783,7 @@ function renderTable(){
   <tbody>${ps.map(p=>{const s=stageOf(p);return `<tr data-act="open" data-id="${p.id}">
     <td style="white-space:normal;min-width:200px;font-weight:600">${p.priority?stars(p.priority)+' ':''}${esc(p.title)}</td>
     <td>${esc(accOf(p.accountId)?.name||'—')}</td>
-    <td><span class="pill ${s.type==='won'?'ok':s.type==='lost'?'bad':''}">${s.type==='won'?'✓ ':s.type==='lost'?'✕ ':''}${esc(s.name)}</span></td>
+    <td>${stagesOfGroup(groupIdOf(s)).length>1?`<div class="muted small">${esc(groupOf(s).name)}</div>`:''}<span class="pill ${s.type==='won'?'ok':s.type==='lost'?'bad':''}">${s.type==='won'?'✓ ':s.type==='lost'?'✕ ':''}${esc(s.name)}</span></td>
     <td>${chip(lineOf(p.line))||'—'}</td>
     <td>${esc(p.origin||'—')}</td>
     <td><span style="display:inline-flex;gap:6px;align-items:center">${avatar(userOf(p.owner))}${esc(userName(p.owner))}</span></td>
@@ -675,7 +812,7 @@ function actRow(a,showProj=true){
 }
 function renderActs(){
   const T=today(), wk=addDays(T,7);
-  const acts=live(db.activities).filter(a=>(!ui.owner||a.owner===ui.owner)&&matchQ(a.title+' '+(projOf(a.projectId)?.title||'')+' '+(accOf(projOf(a.projectId)?.accountId)?.name||'')));
+  const acts=live(db.activities).filter(a=>actInUnit(a)&&(!ui.owner||a.owner===ui.owner)&&matchQ(a.title+' '+(projOf(a.projectId)?.title||'')+' '+(accOf(projOf(a.projectId)?.accountId)?.name||'')));
   const pend=acts.filter(a=>!a.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
   const groups=[
     ['⚠ Vencidas','bad',pend.filter(a=>a.due&&a.due<T)],
@@ -691,9 +828,56 @@ function renderActs(){
   ${ui.showDone?`<div class="act-group"><h3>Completadas recientes <span class="muted small">${done.length}</span></h3>${done.map(a=>actRow(a)).join('')||'<div class="muted small">—</div>'}</div>`:''}`;
 }
 
+/* ---------- vista: calendario ---------- */
+const DIAS=['lun','mar','mié','jue','vie','sáb','dom'];
+const MESES_L=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const pd=s=>new Date(s+'T12:00:00');
+const monday=s=>{const d=pd(s),k=(d.getDay()+6)%7;return addDays(s,-k);};
+function calActs(){
+  return live(db.activities).filter(a=>actInUnit(a)&&(!ui.owner||a.owner===ui.owner)&&(ui.calDone||!a.done)&&
+    matchQ(a.title+' '+(projOf(a.projectId)?.title||'')+' '+(accOf(projOf(a.projectId)?.accountId)?.name||'')));
+}
+function calEv(a,mini){
+  const p=projOf(a.projectId),[ic,tl]=ACT_TYPES[a.type]||['•','Actividad'],u=userOf(a.owner),late=!a.done&&a.due&&a.due<today();
+  const col=u?.color||'var(--accent)';
+  if(mini)return `<div class="cal-mev ${a.done?'done':''} ${late?'late':''}" draggable="true" data-actid="${a.id}" data-act="calOpen" data-id="${a.id}" style="${late?'':`border-left-color:${col}`}" title="${esc(tl+': '+a.title+(p?' · '+p.title:'')+' · '+(u?.name||''))}">${ic} ${esc(a.title)}${p?` · ${esc(p.title)}`:''}</div>`;
+  return `<div class="cal-ev ${a.done?'done':''} ${late?'late':''}" draggable="true" data-actid="${a.id}" data-act="calOpen" data-id="${a.id}" style="${late?'':`border-left-color:${col}`}" title="${esc(tl)}${late?' · vencida':''}">
+    <div class="t"><input type="checkbox" ${a.done?'checked':''} data-act="toggleAct" data-id="${a.id}" title="Marcar como hecha"><span>${ic} ${esc(a.title)}</span></div>
+    <div class="p">${avatar(u)}<span>${p?esc(p.title):'<i>Sin proyecto</i>'}</span></div></div>`;
+}
+function renderCal(){
+  const T=today(); if(!ui.calDate)ui.calDate=T;
+  const acts=calActs(), by={};acts.forEach(a=>{if(a.due)(by[a.due]=by[a.due]||[]).push(a);});
+  const ord=a=>a.sort((x,y)=>(x.done-y.done)||((ACT_TYPES[x.type]?Object.keys(ACT_TYPES).indexOf(x.type):9)-(ACT_TYPES[y.type]?Object.keys(ACT_TYPES).indexOf(y.type):9))||x.title.localeCompare(y.title,'es'));
+  const week=ui.calMode!=='month';
+  let title, body;
+  if(week){
+    const m=monday(ui.calDate), days=[...Array(7)].map((_,i)=>addDays(m,i)), a=pd(days[0]), b=pd(days[6]);
+    title=`Semana del ${a.getDate()}${a.getMonth()!==b.getMonth()?' '+MESES[a.getMonth()]:''} al ${b.getDate()} ${MESES[b.getMonth()]} ${b.getFullYear()}`;
+    body=`<div class="cal-week">${days.map((d,i)=>{const dd=pd(d),list=ord(by[d]||[]);
+      return `<div class="cal-day ${d===T?'today':''} ${i>4?'we':''}" data-day="${d}"><div class="cal-dh">${DIAS[i]} <b>${dd.getDate()}</b>${dd.getDate()===1||i===0?` ${MESES[dd.getMonth()]}`:''}${list.length?` · ${list.length}`:''}<button class="add" data-act="calNew" data-v="${d}" title="Nueva actividad este día">+</button></div>
+        <div class="cal-list">${list.map(x=>calEv(x)).join('')}</div></div>`;}).join('')}</div>`;
+  }else{
+    const d0=pd(ui.calDate), first=dstr(new Date(d0.getFullYear(),d0.getMonth(),1)), start=monday(first), mth=d0.getMonth();
+    title=`${MESES_L[mth][0].toUpperCase()+MESES_L[mth].slice(1)} ${d0.getFullYear()}`;
+    const n=(pd(addDays(start,35)).getMonth()===mth)?42:35;
+    body=`<div class="cal-mhead">${DIAS.map(x=>`<div>${x}</div>`).join('')}</div><div class="cal-month">${[...Array(n)].map((_,i)=>{const d=addDays(start,i),dd=pd(d),list=ord(by[d]||[]),max=4;
+      return `<div class="cal-cell ${dd.getMonth()!==mth?'out':''} ${d===T?'today':''}" data-day="${d}"><div class="n" data-act="calWeek" data-v="${d}" title="Ver esta semana">${dd.getDate()}<button class="add" data-act="calNew" data-v="${d}" title="Nueva actividad este día">+</button></div>
+        ${list.slice(0,max).map(x=>calEv(x,true)).join('')}${list.length>max?`<div class="cal-more" data-act="calWeek" data-v="${d}">+${list.length-max} más</div>`:''}</div>`;}).join('')}</div>`;
+  }
+  const nodate=acts.filter(a=>!a.due&&!a.done);
+  return `<div class="cal-bar"><button class="btn sm" data-act="calNav" data-v="-1" title="Anterior">‹</button><button class="btn sm" data-act="calToday">Hoy</button><button class="btn sm" data-act="calNav" data-v="1" title="Siguiente">›</button>
+    <h2>${title}</h2><div class="seg"><button class="${week?'on':''}" data-act="calMode" data-v="week">Semana</button><button class="${week?'':'on'}" data-act="calMode" data-v="month">Mes</button></div>
+    <span class="grow"></span><label class="chk"><input type="checkbox" data-act="calDoneT" ${ui.calDone?'checked':''}> Mostrar completadas</label><button class="btn primary sm" data-act="newAct">+ Actividad</button></div>
+    ${body}
+    ${nodate.length?`<div class="cal-nodate"><h3 style="font-size:13px;margin:0 0 6px">Sin fecha <span class="muted small">${nodate.length}</span></h3><div style="display:flex;gap:6px;flex-wrap:wrap">${nodate.map(x=>`<div style="width:230px">${calEv(x)}</div>`).join('')}</div></div>`:''}
+    <p class="muted small" style="margin-top:10px">Arrastra una actividad a otro día para reprogramarla · haz clic para abrir su proyecto.</p>`;
+}
+
 /* ---------- vista: clientes ---------- */
 function renderClients(){
-  const accs=live(db.accounts).filter(a=>matchQ([a.name,a.industry,a.city,a.rut].join(' '))).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  const accU=a=>{const ps=live(db.projects).filter(p=>p.accountId===a.id);return !ps.length||ps.some(inUnit);};
+  const accs=live(db.accounts).filter(a=>accU(a)&&matchQ([a.name,a.industry,a.city,a.rut].join(' '))).sort((a,b)=>a.name.localeCompare(b.name,'es'));
   let sel=accOf(ui.acc);if(!sel||!accs.includes(sel))sel=accs[0];
   const openOf=a=>live(db.projects).filter(p=>p.accountId===a.id&&isOpen(p));
   const list=accs.map(a=>{const o=openOf(a);return `<div class="acc-item ${sel&&a.id===sel.id?'on':''}" data-act="selAcc" data-id="${a.id}"><div style="font-weight:600">${esc(a.name)}</div><div class="muted small">${esc([a.industry,a.city].filter(Boolean).join(' · ')||'—')}${o.length?` · ${o.length} abierto(s) · ${mshort(o.reduce((s,p)=>s+toCLP(p),0))}`:''}</div></div>`;}).join('');
@@ -726,10 +910,15 @@ function renderSettings(){
   const s=S(), cfg=gh||{}, connected=ghReady();
   const uRows=users().map(u=>`<div class="rowed"><input type="color" value="${u.color}" data-coll="users" data-id="${u.id}" data-f="color"><input type="text" class="name" value="${esc(u.name)}" data-coll="users" data-id="${u.id}" data-f="name">${u.id===me?'<span class="pill">tú</span>':''}<button class="icon-btn" data-act="delItem" data-coll="users" data-id="${u.id}" title="Eliminar">🗑</button></div>`).join('');
   const st=stages();
-  const sRows=st.map((x,i)=>`<div class="rowed"><input type="text" class="name" value="${esc(x.name)}" data-coll="stages" data-id="${x.id}" data-f="name">
+  const gOpts=sel=>groups().map(g=>`<option value="${g.id}" ${g.id===sel?'selected':''}>${esc(g.name)}</option>`).join('');
+  const gl=groups();
+  const gRows=gl.map((g,i)=>`<div class="rowed"><input type="text" class="name" value="${esc(g.name)}" data-coll="groups" data-id="${g.id}" data-f="name"><span class="muted small">${stagesOfGroup(g.id).length} sub-etapa(s)</span>
+    <button class="icon-btn" data-act="moveItem" data-coll="groups" data-id="${g.id}" data-v="-1" ${i===0?'disabled':''} title="Subir">↑</button><button class="icon-btn" data-act="moveItem" data-coll="groups" data-id="${g.id}" data-v="1" ${i===gl.length-1?'disabled':''} title="Bajar">↓</button>
+    <button class="icon-btn" data-act="delItem" data-coll="groups" data-id="${g.id}" title="Eliminar">🗑</button></div>`).join('');
+  const sRows=st.map((x,i)=>`<div class="rowed"><select data-coll="stages" data-id="${x.id}" data-f="group" title="Etapa principal" style="max-width:230px">${gOpts(groupIdOf(x))}</select><input type="text" class="name" value="${esc(x.name)}" data-coll="stages" data-id="${x.id}" data-f="name">
     <select data-coll="stages" data-id="${x.id}" data-f="type"><option value="open" ${x.type==='open'?'selected':''}>Abierta</option><option value="won" ${x.type==='won'?'selected':''}>Ganado</option><option value="lost" ${x.type==='lost'?'selected':''}>Perdido</option></select>
     <input type="number" min="0" max="100" style="width:80px" value="${x.prob}" data-coll="stages" data-id="${x.id}" data-f="prob" title="Probabilidad %"><span class="muted small">%</span>
-    <button class="icon-btn" data-act="moveItem" data-coll="stages" data-id="${x.id}" data-v="-1" ${i===0?'disabled':''} title="Subir">↑</button><button class="icon-btn" data-act="moveItem" data-coll="stages" data-id="${x.id}" data-v="1" ${i===st.length-1?'disabled':''} title="Bajar">↓</button>
+    <button class="icon-btn" data-act="moveItem" data-coll="stages" data-id="${x.id}" data-v="-1" title="Subir dentro de su etapa principal">↑</button><button class="icon-btn" data-act="moveItem" data-coll="stages" data-id="${x.id}" data-v="1" title="Bajar dentro de su etapa principal">↓</button>
     <button class="icon-btn" data-act="delItem" data-coll="stages" data-id="${x.id}" title="Eliminar">🗑</button></div>`).join('');
   const ln=lines();
   const lRows=ln.map((x,i)=>`<div class="rowed"><input type="color" value="${x.color}" data-coll="lines" data-id="${x.id}" data-f="color"><input type="text" class="name" value="${esc(x.name)}" data-coll="lines" data-id="${x.id}" data-f="name">
@@ -741,7 +930,8 @@ function renderSettings(){
     <label class="fld"><span>Valor UF (CLP)</span><input type="text" inputmode="decimal" data-sf="uf" value="${nf2.format(s.uf||0)}"></label>
     <label class="fld"><span>Valor USD (CLP)</span><input type="text" inputmode="decimal" data-sf="usd" value="${nf2.format(s.usd||0)}"></label></div></div>
 
-  <div class="set-sec" id="sec-sync"><h3>Sincronización con GitHub</h3>
+  ${TEST_MODE?`<div class="set-sec" id="sec-sync"><h3>Sincronización con GitHub</h3><div class="note" style="border-left:4px solid var(--warn)">🧪 <b>Versión de pruebas</b> (archivo abierto desde tu computador): la sincronización está desactivada y nada de lo que hagas aquí llega al CRM del equipo. Para probar con datos reales, en el CRM real usa <b>Ajustes → Datos → Exportar respaldo (JSON)</b> y aquí <b>Importar JSON</b>: en esta versión de pruebas, importar <b>reemplaza</b> todos los datos por la copia.</div></div>`:''}
+  <div class="set-sec" id="sec-sync" ${TEST_MODE?'style="display:none"':''}><h3>Sincronización con GitHub</h3>
     <p class="help">Los datos del equipo se guardan como un archivo JSON en un repositorio. Cada persona usa su propio token; el token queda guardado <b>solo en este navegador</b>. Los cambios de todos se combinan registro por registro (gana la edición más reciente).</p>
     ${connected?`<div class="note" style="margin-bottom:12px">Conectado a <b>${esc(cfg.owner)}/${esc(cfg.repo)}</b> · rama <code>${esc(cfg.branch)}</code> · archivo <code>${esc(cfg.path)}</code><br>${sync$.err?`<span style="color:var(--bad)">⚠ Último error: ${esc(sync$.err)}</span>`:sync$.last?`Última sincronización: ${fdt(sync$.last)}`:'Aún no sincroniza.'}</div>`:''}
     <form id="ghForm" class="form-grid" onsubmit="return false">
@@ -757,21 +947,26 @@ function renderSettings(){
   <div class="set-sec"><h3>Equipo</h3><p class="help">Personas que pueden ser responsables de proyectos y actividades.</p>${uRows}
     <div class="addrow"><input type="text" id="newUser" placeholder="Nombre de la persona"><button class="btn" data-act="addUser">+ Agregar</button></div></div>
 
-  <div class="set-sec"><h3>Etapas del pipeline</h3><p class="help">El orden define las columnas. La probabilidad por defecto se usa en el pronóstico ponderado (cada proyecto puede sobrescribirla).</p>${sRows}
-    <div class="addrow"><input type="text" id="newStage" placeholder="Nueva etapa"><button class="btn" data-act="addStage">+ Agregar</button></div></div>
+  <div class="set-sec"><h3>Área</h3><p class="help">Las etapas y líneas de negocio de abajo corresponden al área seleccionada. Equipo, motivos de cierre y orígenes son comunes a todas.</p>
+    <div class="rowed"><select id="setUnit">${units().map(u=>`<option value="${u.id}" ${u.id===ui.unit?'selected':''}>${esc(u.name)}</option>`).join('')}</select></div></div>
+
+  <div class="set-sec"><h3>Etapas principales · ${esc(curUnit().name)}</h3><p class="help">Son las columnas del Pipeline (vista contraída) y las que usa el Panel. El orden define el orden de las columnas.</p>${gRows}
+    <div class="addrow"><input type="text" id="newGroup" placeholder="Nueva etapa principal"><button class="btn" data-act="addGroup">+ Agregar</button></div></div>
+
+  <div class="set-sec"><h3>Sub-etapas</h3><p class="help">Cada sub-etapa pertenece a una etapa principal (se ven al «Expandir» el Pipeline). La probabilidad se usa en «Prob. de cierre ≥ X %» del Panel (cada proyecto puede sobrescribirla).</p>${sRows}
+    <div class="addrow"><select id="newStageG" style="max-width:230px">${gOpts(groups()[0]?.id)}</select><input type="text" id="newStage" placeholder="Nueva sub-etapa"><button class="btn" data-act="addStage">+ Agregar</button></div></div>
 
   <div class="set-sec"><h3>Motivos de cierre</h3><p class="help">Listas que aparecen al mover un proyecto a Perdido o Ganado. También se pueden agregar motivos nuevos desde esa ventana.</p>
     <div class="grid2">${['lost','won'].map(k=>`<div><h4 style="margin:0 0 6px">${k==='won'?'Motivos de ganado':'Motivos de pérdida'}</h4>${reasonList(k).map(r=>`<div class="rowed"><span class="name">${esc(r)}</span><button class="icon-btn" data-act="delReasonS" data-v="${esc(k+':'+r)}" title="Quitar de la lista">🗑</button></div>`).join('')}
       <div class="addrow"><input type="text" id="nr-${k}" placeholder="Nuevo motivo"><button class="btn" data-act="addReasonS" data-v="${k}">+ Agregar</button></div></div>`).join('')}</div></div>
 
-  <div class="set-sec"><h3>Orígenes carterizados</h3><p class="help">Define qué orígenes son carterizados (se usan para separar el Panel). Hoy hay ${allOrigins().filter(o=>!originCart(o)).length} no carterizados: ${esc(allOrigins().filter(o=>!originCart(o)).join(', ')||'—')}.</p>
-    <button class="btn" data-act="originsModal">⚙ Editar orígenes carterizados</button></div>
 
-  <div class="set-sec"><h3>Líneas de negocio</h3><p class="help">Sirven para clasificar y filtrar proyectos.</p>${lRows}
+
+  <div class="set-sec"><h3>Líneas de negocio · ${esc(curUnit().name)}</h3><p class="help">Sirven para clasificar y filtrar proyectos.</p>${lRows}
     <div class="addrow"><input type="text" id="newLine" placeholder="Nueva línea"><button class="btn" data-act="addLine">+ Agregar</button></div></div>
 
   <div class="set-sec"><h3>Datos</h3><p class="help">Respaldo manual y limpieza. Importar combina el archivo con los datos actuales (no borra nada).</p>
-    <div class="rowed"><button class="btn" data-act="exportJson">⬇ Exportar respaldo (JSON)</button><button class="btn" data-act="importJson">⬆ Importar JSON</button><button class="btn" data-act="csv">⬇ Proyectos a CSV</button><button class="btn danger" data-act="wipe">Vaciar proyectos, clientes y actividades</button></div></div>`;
+    <div class="rowed"><button class="btn" data-act="exportJson">⬇ Exportar respaldo (JSON)</button><button class="btn" data-act="importJson">⬆ Importar JSON${TEST_MODE?' (reemplaza los datos de prueba)':''}</button><button class="btn" data-act="csv">⬇ Proyectos a CSV</button><button class="btn danger" data-act="wipe">Vaciar proyectos, clientes y actividades</button></div></div>`;
 }
 
 /* ---------- drawer de proyecto ---------- */
@@ -795,20 +990,24 @@ function renderDrawer(){
   el.innerHTML=`
   <div class="dr-head"><input class="dr-title" type="text" data-pf="title" value="${esc(p.title)}" aria-label="Nombre del proyecto">
     <button class="icon-btn" data-act="delProject" title="Eliminar proyecto">🗑</button><button class="icon-btn" data-act="closeDrawer" title="Cerrar (Esc)" style="font-size:18px">✕</button></div>
-  <div class="stagebar">${stages().map(x=>`<button class="stg ${x.id===p.stage?'on '+x.type:''}" data-act="setStage" data-v="${x.id}">${x.type==='won'?'✓ ':x.type==='lost'?'✕ ':''}${esc(x.name)}</button>`).join('')}</div>
+  <div class="stagebar">${groups().map(g=>{const st=stagesOfGroup(g.id);return st.length?`<div class="stg-grp"><div class="stg-gl">${esc(g.name)}</div><div class="stg-row">${st.map(x=>`<button class="stg ${x.id===p.stage?'on '+x.type:''}" data-act="setStage" data-v="${x.id}">${x.type==='won'?'✓ ':x.type==='lost'?'✕ ':''}${esc(x.name)}</button>`).join('')}</div></div>`:'';}).join('')}</div>
   <div class="dr-body">
     <div class="form-grid">
       <label class="fld"><span>Cliente</span><select data-pf="accountId">${accOpts(p.accountId)}</select></label>
       <label class="fld"><span>Contacto</span><select data-pf="contactId" ${a?'':'disabled'}><option value="">—</option>${cs.map(c=>`<option value="${c.id}" ${c.id===p.contactId?'selected':''}>${esc(c.name)}${c.role?' · '+esc(c.role):''}</option>`).join('')}${a?'<option value="__new">+ Nuevo contacto…</option>':''}</select></label>
       <label class="fld"><span>Responsable</span><select data-pf="owner">${userOpts(p.owner,'—')}</select></label>
       <label class="fld"><span>Línea de negocio</span><select data-pf="line">${lineOpts(p.line,'—')}</select></label>
-      <label class="fld"><span>Origen ${p.origin?`<span class="muted">(${isCart(p)?'carterizado':'no carterizado'})</span>`:''}</span><input type="text" data-pf="origin" list="dl-origin" value="${esc(p.origin||'')}" placeholder="Ej: Prospección, Web Pyme…"></label>
+      <label class="fld"><span>Origen</span><input type="text" data-pf="origin" list="dl-origin" value="${esc(p.origin||'')}" placeholder="Ej: Prospección, Web Pyme…"></label>
+      <label class="fld"><span>Región</span><select data-pf="region">${regionOpts(regionOf(p),'—')}</select></label>
       <label class="fld"><span>Potencia (kWp)</span><input type="text" inputmode="decimal" data-pf="kwp" value="${p.kwp?nf2.format(p.kwp):''}" placeholder="—"></label>
       <label class="fld"><span>Valor</span><div style="display:flex;gap:6px"><input type="text" inputmode="decimal" data-pf="value" value="${nf2.format(p.value||0)}" style="flex:1;min-width:0"><select data-pf="currency" style="width:78px">${curOpts(p.currency)}</select></div></label>
       <label class="fld"><span>Probabilidad % <span class="muted">(etapa: ${s.prob}%)</span></span><input type="number" min="0" max="100" data-pf="prob" value="${p.prob??''}" placeholder="${s.prob}"></label>
       <label class="fld"><span>Cierre estimado</span><input type="date" data-pf="closeDate" value="${esc(p.closeDate||'')}"></label>
       <div class="fld"><span>Prioridad</span><div>${stars(p.priority,true)}</div></div>
     </div>
+    <div class="rowed" style="margin-top:10px;gap:18px">
+      <label class="chk"><input type="checkbox" data-pf="abastible" ${p.abastible?'checked':''}> ¿Cliente Abastible?</label>
+      <label class="chk" style="${p.abastible?'':'opacity:.45'}"><input type="checkbox" data-pf="cart" ${p.cart?'checked':''} ${p.abastible?'':'disabled'}> ¿Cliente carterizado?</label></div>
     <datalist id="dl-origin">${origins().map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
     ${contactCard(p)}
     <div class="note" style="margin-top:10px">Equivale a <b>${money(toCLP(p))}</b>${isOpen(p)?` · ponderado <b>${money(weighted(p))}</b>`:''}${p.closedAt?` · cerrado el ${fdate(p.closedAt)}`:''}</div>
@@ -842,17 +1041,22 @@ function setPF(p,f,v){
   if(f==='value')v=parseNum(v);
   if(f==='kwp')v=parseNum(v)||null;
   if(f==='origin')v=v.trim();
+  if(f==='abastible'||f==='cart'){v=!!v;if(f==='abastible'&&!v&&p.cart){p.cart=false;}}
   if(f==='prob')v=v===''?null:Math.max(0,Math.min(100,+v||0));
   if(f==='tags')v=v.split(',').map(x=>x.trim()).filter(Boolean);
   if(f==='title'&&!v.trim()){renderDrawer();return;}
+  if(f==='region'&&p.region===undefined&&v===regionOf(p))return;
   if(stable(v)===stable(old))return;
   p[f]=v;
   if(f==='accountId')p.contactId='';
   if(f==='owner')log(p,`reasignó el proyecto a ${userName(v)}`);
   if(f==='value'||f==='currency')log(p,`cambió el valor a ${nf2.format(p.value||0)} ${p.currency}`);
   if(f==='origin')log(p,`cambió el origen a «${v||'—'}»`);
+  if(f==='region')log(p,`cambió la región a «${v||'—'}»`);
+  if(f==='abastible')log(p,v?'marcó como cliente Abastible':'desmarcó cliente Abastible');
+  if(f==='cart')log(p,v?'marcó como cliente carterizado':'desmarcó cliente carterizado');
   touch(p);
-  const structural=['accountId','contactId','currency','value','prob','kwp'].includes(f);
+  const structural=['accountId','contactId','currency','value','prob','kwp','abastible','cart'].includes(f);
   commit('view');
   if(structural)renderDrawer();
 }
@@ -890,13 +1094,15 @@ function projectModal(preset={}){
     ${F('Cliente existente',`<select name="accountId">${accOpts(preset.acc||'',false)}</select>`)}
     ${F('…o nuevo cliente','<input type="text" name="newAcc" placeholder="Nombre de la empresa">')}
     ${F('Línea de negocio',`<select name="line">${lineOpts(preset.line||ui.line||lines()[0]?.id)}</select>`)}
-    ${F('Origen',`<input type="text" name="origin" list="dl-origin-new" placeholder="Ej: Prospección, Web Pyme…"><datalist id="dl-origin-new">${allOrigins().map(o=>`<option value="${esc(o)}">`).join('')}</datalist><label class="chk small" style="margin-top:4px"><input type="checkbox" name="cart" checked> Origen carterizado</label>`)}
+    ${F('Origen',`<input type="text" name="origin" list="dl-origin-new" placeholder="Ej: Prospección, Web Pyme…"><datalist id="dl-origin-new">${allOrigins().map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`)}
+    ${F('Región',`<select name="region">${regionOpts('','—')}</select>`)}
     ${F('Responsable',`<select name="owner">${userOpts(me)}</select>`)}
     ${F('Etapa',`<select name="stage">${stageOpts(preset.stage||stages()[0]?.id)}</select>`)}
     ${F('Valor','<input type="text" name="value" inputmode="decimal" placeholder="0">')}
     ${F('Moneda',`<select name="currency">${curOpts('CLP')}</select>`)}
     ${F('Potencia (kWp)','<input type="text" name="kwp" inputmode="decimal" placeholder="—">')}
     ${F('Cierre estimado',`<input type="date" name="closeDate" value="${addDays(today(),60)}">`)}
+    <div class="fld" style="grid-column:1/-1"><div class="rowed" style="gap:18px"><label class="chk"><input type="checkbox" name="cliAbas"> ¿Cliente Abastible?</label><label class="chk" id="cliCartL" style="opacity:.45"><input type="checkbox" name="cliCart" disabled> ¿Cliente carterizado?</label></div></div>
     ${F('Contacto (nombre)','<input type="text" name="cName" placeholder="Nombre de la persona">')}
     ${F('Teléfono','<input type="tel" name="cPhone" placeholder="+56 9 …">')}
     ${F('Email','<input type="email" name="cEmail" placeholder="correo@empresa.cl">')}
@@ -906,12 +1112,11 @@ function projectModal(preset={}){
     let contactId='';
     if(d.cName&&d.cName.trim()){const c=touch({id:uid(),accountId,name:d.cName.trim(),role:'',email:(d.cEmail||'').trim(),phone:(d.cPhone||'').trim(),createdAt:now()});db.contacts.push(c);contactId=c.id;}
     const st=find(S().stages,d.stage);
-    const p=touch({id:uid(),title:d.title.trim(),accountId,contactId,stage:d.stage,value:parseNum(d.value),currency:d.currency,prob:null,owner:d.owner,line:d.line,origin:(d.origin||'').trim(),kwp:parseNum(d.kwp)||null,closeDate:d.closeDate,priority:0,tags:[],description:'',lostReason:'',closedAt:st&&st.type!=='open'?today():null,checklist:[],notes:[],createdAt:now()});
-    const o=(d.origin||'').trim();if(o&&originCart(o)!==!!d.cart){setOriginCart(o,!!d.cart);touch(S());}
+    const p=touch({id:uid(),unit:ui.unit,region:d.region||'',abastible:!!d.cliAbas,cart:!!d.cliAbas&&!!d.cliCart,title:d.title.trim(),accountId,contactId,stage:d.stage,value:parseNum(d.value),currency:d.currency,prob:null,owner:d.owner,line:d.line,origin:(d.origin||'').trim(),kwp:parseNum(d.kwp)||null,closeDate:d.closeDate,priority:0,tags:[],description:'',lostReason:'',closedAt:st&&st.type!=='open'?today():null,checklist:[],notes:[],createdAt:now()});
     log(p,'creó el proyecto');db.projects.push(p);ui.open=p.id;commit();
     if(st&&(st.type==='lost'||st.type==='won'))setTimeout(()=>reasonModal(p,st.type,r=>{p[reasonField(st.type)]=r;log(p,`registró motivo de ${st.type==='won'?'ganado':'pérdida'}: ${r}`);touch(p);commit();}),60);
   }});
-  setTimeout(()=>{const i=$('#mform [name=origin]'),c=$('#mform [name=cart]');if(i&&c)i.addEventListener('input',()=>{if(i.value.trim())c.checked=originCart(i.value);});},40);
+  setTimeout(()=>{const a=$('#mform [name=cliAbas]'),cc=$('#mform [name=cliCart]');if(a&&cc)a.addEventListener('change',()=>{cc.disabled=!a.checked;if(!a.checked)cc.checked=false;$('#cliCartL').style.opacity=a.checked?'':'.45';});},40);
 }
 function accountModal(acc,cb){
   modal({title:acc?'Editar cliente':'Nuevo cliente',body:`<div class="form-grid">
@@ -936,11 +1141,11 @@ function contactModal(c,accountId,cb){
     if(!c)db.contacts.push(x);if(cb)cb(x);else commit();
   }});
 }
-function activityModal(a,projectId){
-  const ps=live(db.projects).sort((x,y)=>(isOpen(y)-isOpen(x))||x.title.localeCompare(y.title,'es'));
+function activityModal(a,projectId,due){
+  const ps=live(db.projects).filter(inUnit).sort((x,y)=>(isOpen(y)-isOpen(x))||x.title.localeCompare(y.title,'es'));
   modal({title:a?'Editar actividad':'Nueva actividad',body:`<div class="form-grid">
     ${F('Tipo',`<select name="type">${typeOpts(a?.type||'llamada')}</select>`)}
-    ${F('Fecha',`<input type="date" name="due" value="${esc(a?.due||addDays(today(),1))}">`)}
+    ${F('Fecha',`<input type="date" name="due" value="${esc(a?.due||due||addDays(today(),1))}">`)}
     ${F('Detalle (opcional)',`<input type="text" name="title" value="${esc(a?.title||'')}" placeholder="Si lo dejas vacío, queda con el nombre del tipo (ej: Llamada)">`,true)}
     ${F('Proyecto',`<select name="projectId"><option value="">— Sin proyecto —</option>${ps.map(p=>`<option value="${p.id}" ${p.id===(a?.projectId||projectId)?'selected':''}>${esc(p.title)}${accOf(p.accountId)?' · '+esc(accOf(p.accountId).name):''}</option>`).join('')}</select>`,true)}
     ${F('Responsable',`<select name="owner">${userOpts(a?.owner||me)}</select>`)}
@@ -958,14 +1163,6 @@ function reasonModal(p,kind,onDone){
     ${F('Detalle (opcional)',`<input type="text" name="d" value="${esc(det)}" placeholder="${kind==='won'?'Ej: valoró el leasing a 5 años':'Ej: competidor ofreció 12% menos'}">`)}`,
     onOk:d=>{let r=(d.nr||'').trim();if(r){setReason(kind,r,false);}else r=d.r;if(!r)return false;onDone(r+(d.d&&d.d.trim()?': '+d.d.trim():''));}});
 }
-function originsModal(){
-  const os=allOrigins(), cnt={};live(db.projects).forEach(p=>{if(p.origin)cnt[p.origin]=(cnt[p.origin]||0)+1;});
-  modal({title:'Orígenes carterizados',ok:'Guardar',body:`<p class="muted small" style="margin:0">Marca los orígenes que son <b>carterizados</b>. Los desmarcados cuentan como <b>no carterizados</b> en el Panel. Se guarda para todo el equipo.</p>
-    <div class="olist">${os.map((o,i)=>`<label><input type="checkbox" name="o${i}" ${originCart(o)?'checked':''}> <span class="grow">${esc(o)}</span><span class="muted small">${cnt[o]||0} proy.</span></label>`).join('')||'<span class="muted">Aún no hay orígenes.</span>'}</div>
-    ${F('Agregar origen nuevo','<input type="text" name="newO" placeholder="Nombre del origen">')}
-    <label class="chk"><input type="checkbox" name="newCart" checked> El origen nuevo es carterizado</label>`,
-    onOk:d=>{os.forEach((o,i)=>{const c=!!d['o'+i];if(c!==originCart(o))setOriginCart(o,c);});if((d.newO||'').trim())setOriginCart(d.newO.trim(),!!d.newCart);touch(S());commit();}});
-}
 function whoModal(){
   modal({title:'¿Quién eres?',ok:'Continuar',body:`<p class="muted" style="margin:0">Así el CRM registra quién hace cada cambio. Se guarda solo en este navegador.</p>
     ${F('Selecciona tu nombre',`<select name="u"><option value="">—</option>${userOpts(me)}</select>`)}
@@ -975,10 +1172,11 @@ function whoModal(){
 
 /* ---------- acciones ---------- */
 const ACT={
-  view(el){ui.view=el.dataset.v;ui.open=null;render();$('#view').scrollTop=0;},
+  view(el){if(el.dataset.u&&el.dataset.u!==ui.unit){ui.unit=el.dataset.u;ui.line='';ui.reason='';}ui.view=el.dataset.v;ui.open=null;render();$('#view').scrollTop=0;},
+  toggleNav(el){ui.navClosed=Object.assign({},ui.navClosed||{});ui.navClosed[el.dataset.v]=!ui.navClosed[el.dataset.v];updateShell();},
   open(el,e){if(e.target.closest('input,button:not([data-act=open]),a'))return;ui.open=el.dataset.id;renderDrawer();},
   closeDrawer(){ui.open=null;renderDrawer();if(pendingRender)render();else renderView();},
-  newProject(el){projectModal({stage:el.dataset.stage,acc:el.dataset.acc});},
+  newProject(el){if(!stages().length){toast(`${curUnit().name} todavía no tiene etapas: defínelas en Ajustes primero.`);return;}projectModal({stage:el.dataset.stage,acc:el.dataset.acc});},
   setStage(el){const p=projOf(ui.open);if(p)moveStage(p,el.dataset.v);},
   prio(el){const p=projOf(ui.open);if(!p)return;p.priority=+el.dataset.v;touch(p);commit();},
   async delProject(){const p=projOf(ui.open);if(!p)return;if(!await confirmBox(`¿Eliminar «${p.title}» y sus actividades?`))return;p.deleted=true;touch(p);live(db.activities).filter(a=>a.projectId===p.id).forEach(a=>{a.deleted=true;touch(a);});ui.open=null;commit();toast('Proyecto eliminado');},
@@ -990,6 +1188,13 @@ const ACT={
   editAct(el){activityModal(find(db.activities,el.dataset.id));},
   async delAct(el){const a=find(db.activities,el.dataset.id);if(!a||!await confirmBox(`¿Eliminar la actividad «${a.title}»?`))return;a.deleted=true;touch(a);commit();},
   newAct(){activityModal(null,'');},
+  calNav(el){const k=+el.dataset.v, d=ui.calDate||today();if(ui.calMode==='month'){const x=pd(d);ui.calDate=dstr(new Date(x.getFullYear(),x.getMonth()+k,1));}else ui.calDate=addDays(d,7*k);renderView();updateShell();},
+  calToday(){ui.calDate=today();renderView();updateShell();},
+  calMode(el){ui.calMode=el.dataset.v;renderView();updateShell();},
+  calWeek(el,e){if(e.target.closest('[data-act=calNew]'))return;ui.calDate=el.dataset.v;ui.calMode='week';renderView();updateShell();},
+  calNew(el){activityModal(null,'',el.dataset.v);},
+  calDoneT(){ui.calDone=!ui.calDone;renderView();updateShell();},
+  calOpen(el,e){if(e.target.closest('input'))return;const a=find(db.activities,el.dataset.id);if(!a)return;const p=projOf(a.projectId);if(p){ui.open=p.id;renderDrawer();}else activityModal(a);},
   mine(){ui.owner=(ui.owner===me&&me)?'':me;render();},
   toggleShowDone(){ui.showDone=!ui.showDone;render();},
   addCk(){const p=projOf(ui.open);const i=$('#nck');if(!p||!i.value.trim())return;p.checklist.push({id:uid(),text:i.value.trim(),done:false,at:now(),updatedAt:now()});touch(p);commit();$('#nck')?.focus();},
@@ -1008,23 +1213,26 @@ const ACT={
   mclose(){closeModal();},
   clearSince(){ui.since='';render();},
   clearReason(){ui.reason='';render();},
+  toggleGroup(el){ui.exp=Object.assign({},ui.exp||{});ui.exp[el.dataset.v]=!ui.exp[el.dataset.v];render();},
+  addGroup(){const i=$('#newGroup');if(!i.value.trim())return;S().groups=S().groups||[];const gs=groups();const firstClosed=gs.findIndex(g=>groupType(g)!=='open');
+    const order=firstClosed>=0?gs[firstClosed].order-0.5:gs.length;S().groups.push(touch({id:uid(),unit:ui.unit,name:i.value.trim(),order}));groups().forEach((g,k)=>{if(g.order!==k){g.order=k;touch(g);}});touch(S());commit();},
   pickReason(el){ui.reason=ui.reason===el.dataset.v?'':el.dataset.v;render();},
-  originsModal(){originsModal();},
   editReason(){const p=projOf(ui.open);if(!p)return;const k=stageOf(p).type;if(!['lost','won'].includes(k))return;reasonModal(p,k,r=>{p[reasonField(k)]=r;log(p,`cambió el motivo de ${k==='won'?'ganado':'pérdida'} a: ${r}`);touch(p);commit();});},
   addReasonS(el){const k=el.dataset.v, i=$('#nr-'+k);if(!i||!i.value.trim())return;setReason(k,i.value.trim(),false);touch(S());commit();},
   delReasonS(el){const [k,...n]=el.dataset.v.split(':');setReason(k,n.join(':'),true);touch(S());commit();},
   goSync(){ui.view='ajustes';ui.open=null;render();setTimeout(()=>$('#sec-sync')?.scrollIntoView({behavior:'smooth'}),50);},
   addUser(){const i=$('#newUser');if(!i.value.trim())return;S().users.push(touch({id:uid(),name:i.value.trim(),color:nextUserColor()}));commit();},
-  addStage(){const i=$('#newStage');if(!i.value.trim())return;const st=stages();const firstClosed=st.findIndex(s=>s.type!=='open');const order=firstClosed>=0?st[firstClosed].order-0.5:st.length;
-    S().stages.push(touch({id:uid(),name:i.value.trim(),prob:50,type:'open',order}));stages().forEach((s,k)=>{if(s.order!==k){s.order=k;touch(s);}});commit();},
-  addLine(){const i=$('#newLine');if(!i.value.trim())return;S().lines.push(touch({id:uid(),name:i.value.trim(),color:PALETTE[live(S().lines).length%PALETTE.length],order:lines().length}));commit();},
-  moveItem(el){const coll=el.dataset.coll, list=coll==='stages'?stages():lines(), i=list.findIndex(x=>x.id===el.dataset.id), j=i+(+el.dataset.v);if(j<0||j>=list.length)return;
+  addStage(){const i=$('#newStage');if(!i.value.trim())return;const gid=$('#newStageG')?.value||groups()[0]?.id||'g1';
+    S().stages.push(touch({id:uid(),name:i.value.trim(),prob:50,type:'open',group:gid,order:stagesOfGroup(gid).length}));commit();},
+  addLine(){const i=$('#newLine');if(!i.value.trim())return;S().lines.push(touch({id:uid(),unit:ui.unit,name:i.value.trim(),color:PALETTE[live(S().lines).length%PALETTE.length],order:lines().length}));commit();},
+  moveItem(el){const coll=el.dataset.coll, it=find(S()[coll],el.dataset.id), list=coll==='stages'?stagesOfGroup(groupIdOf(it)):coll==='groups'?groups():lines(), i=list.findIndex(x=>x.id===el.dataset.id), j=i+(+el.dataset.v);if(j<0||j>=list.length)return;
     [list[i],list[j]]=[list[j],list[i]];list.forEach((x,k)=>{if(x.order!==k){x.order=k;touch(x);}});commit();},
   async delItem(el){const coll=el.dataset.coll, it=find(S()[coll],el.dataset.id);if(!it)return;
+    if(coll==='groups'&&stagesOfGroup(it.id).length){toast(`No se puede: «${it.name}» tiene sub-etapas. Muévelas a otra etapa principal primero.`);return;}
     if(coll==='stages'){const n=live(db.projects).filter(p=>p.stage===it.id).length;if(n){toast(`No se puede: hay ${n} proyecto(s) en «${it.name}». Muévelos primero.`);return;}if(stages().length<=1)return;}
     if(coll==='users'&&it.id===me){toast('No puedes eliminarte a ti mismo.');return;}
     if(!await confirmBox(`¿Eliminar «${it.name}»?`))return;it.deleted=true;touch(it);commit();},
-  ghConnect(){ghConnect();},
+  ghConnect(){if(TEST_MODE){toast('Versión de pruebas: no se conecta a GitHub');return;}ghConnect();},
   ghSync(){sync(true);},
   async ghDisconnect(){if(!await confirmBox('¿Desconectar GitHub en este navegador? Los datos locales se mantienen.','Desconectar'))return;gh=null;ls.del(GHKEY);sync$.err=null;render();},
   exportJson(){download(`crm-respaldo-${today()}.json`,JSON.stringify(db,null,1),'application/json');},
@@ -1033,14 +1241,15 @@ const ACT={
     for(const k of ['projects','accounts','contacts','activities'])live(db[k]).forEach(r=>{r.deleted=true;touch(r);});ui.open=null;commit();toast('Datos vaciados');}
 };
 function exportCsv(){
-  const head=['Proyecto','Cliente','Etapa','Línea','Origen','Responsable','Contacto','Teléfono','Email','Potencia kWp','Valor','Moneda','Valor CLP','Probabilidad %','Ponderado CLP','Cierre estimado','Próxima actividad','Fecha próx. actividad','Motivo pérdida','Motivo ganado','Carterizado','Etiquetas'];
+  const head=['Proyecto','Cliente','Etapa principal','Etapa','Línea','Origen','Región','Responsable','Contacto','Teléfono','Email','Potencia kWp','Valor','Moneda','Valor CLP','Probabilidad %','Ponderado CLP','Cierre estimado','Próxima actividad','Fecha próx. actividad','Motivo pérdida','Motivo ganado','Cliente Abastible','Cliente carterizado','Etiquetas'];
   const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  const rows=filtered().map(p=>{const n=nextAct(p);const c=contactOf(p.contactId);return [p.title,accOf(p.accountId)?.name||'',stageOf(p).name,lineOf(p.line)?.name||'',p.origin||'',userName(p.owner),c?.name||'',c?.phone||'',c?.email||'',String(p.kwp||'').replace('.',','),String(p.value||0).replace('.',','),p.currency,Math.round(toCLP(p)),probOf(p),Math.round(weighted(p)),p.closeDate||'',n?.title||'',n?.due||'',p.lostReason||'',p.wonReason||'',p.origin?(isCart(p)?'Sí':'No'):'',(p.tags||[]).join(', ')];});
+  const rows=filtered().map(p=>{const n=nextAct(p);const c=contactOf(p.contactId);return [p.title,accOf(p.accountId)?.name||'',groupOf(stageOf(p)).name,stageOf(p).name,lineOf(p.line)?.name||'',p.origin||'',regionOf(p),userName(p.owner),c?.name||'',c?.phone||'',c?.email||'',String(p.kwp||'').replace('.',','),String(p.value||0).replace('.',','),p.currency,Math.round(toCLP(p)),probOf(p),Math.round(weighted(p)),p.closeDate||'',n?.title||'',n?.due||'',p.lostReason||'',p.wonReason||'',p.abastible?'Sí':'No',p.abastible&&p.cart?'Sí':'No',(p.tags||[]).join(', ')];});
   download(`crm-proyectos-${today()}.csv`,'﻿'+[head,...rows].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');
 }
 
 /* ---------- sincronización GitHub ---------- */
-function ghReady(){return !!(gh&&gh.owner&&gh.repo&&gh.token);}
+const TEST_MODE=location.protocol==='file:'; // abierto como archivo local = versión de pruebas, nunca se conecta a GitHub
+function ghReady(){return !TEST_MODE&&!!(gh&&gh.owner&&gh.repo&&gh.token);}
 function b64enc(s){const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(bin);}
 function b64dec(s){const bin=atob(String(s).replace(/\s/g,''));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return new TextDecoder().decode(b);}
 const repoPath=()=>`/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}`;
@@ -1085,7 +1294,7 @@ function mergeDb(a,b){
   for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(KNOWN.includes(k))continue;const x=a[k],y=b[k];
     extra[k]=(Array.isArray(x)||Array.isArray(y))?mergeColl(Array.isArray(x)?x:[],Array.isArray(y)?y:[]):(x!==undefined?x:y);}
   return {...extra,version:1,
-    settings:{...sw,users:mergeColl(sa.users,sb.users),stages:mergeColl(sa.stages,sb.stages),lines:mergeColl(sa.lines,sb.lines),origins:mergeColl(sa.origins,sb.origins),reasons:mergeColl(sa.reasons,sb.reasons)},
+    settings:{...sw,users:mergeColl(sa.users,sb.users),stages:mergeColl(sa.stages,sb.stages),lines:mergeColl(sa.lines,sb.lines),origins:mergeColl(sa.origins,sb.origins),reasons:mergeColl(sa.reasons,sb.reasons),groups:mergeColl(sa.groups,sb.groups),units:mergeColl(sa.units,sb.units)},
     projects:mergeColl(a.projects,b.projects,(w,o)=>({...w,notes:mergeColl(w.notes,o.notes),checklist:mergeColl(w.checklist,o.checklist)})),
     accounts:mergeColl(a.accounts,b.accounts),contacts:mergeColl(a.contacts,b.contacts),activities:mergeColl(a.activities,b.activities)};
 }
@@ -1154,22 +1363,28 @@ function wire(){
   });
   document.addEventListener('change',e=>{
     const t=e.target;
-    if(t.dataset.pf){const p=projOf(ui.open);if(p)setPF(p,t.dataset.pf,t.value);return;}
+    if(t.dataset.pf){const p=projOf(ui.open);if(p)setPF(p,t.dataset.pf,t.type==='checkbox'?t.checked:t.value);return;}
     if(t.dataset.af){const a=accOf(t.dataset.aid);if(a){const v=t.value;if(t.dataset.af==='name'&&!v.trim())return;a[t.dataset.af]=v;touch(a);commit('none');if(t.dataset.af==='name')setTimeout(()=>{if(!isTyping())renderView();},0);}return;}
     if(t.dataset.sf){let v=t.value;if(['uf','usd'].includes(t.dataset.sf))v=parseNum(v);S()[t.dataset.sf]=v;touch(S());commit('none');return;}
     if(t.dataset.coll){const it=find(S()[t.dataset.coll],t.dataset.id);if(it){let v=t.value;if(t.dataset.f==='prob')v=Math.max(0,Math.min(100,+v||0));if(t.dataset.f==='name'&&!v.trim())return;it[t.dataset.f]=v;
-      if(t.dataset.f==='type'&&v!=='open')it.prob=v==='won'?100:0;touch(it);commit(t.dataset.f==='type'?'all':'none');}return;}
+      if(t.dataset.f==='type'&&v!=='open')it.prob=v==='won'?100:0;touch(it);commit(['type','group'].includes(t.dataset.f)?'all':'none');}return;}
     if(t.id==='meSel'){if(t.value){me=t.value;ls.set(MEKEY,me);render();}return;}
     if(t.id==='fowner'){ui.owner=t.value;render();return;}
     if(t.id==='fline'){ui.line=t.value;render();return;}
     if(t.id==='forigin'){ui.origin=t.value;render();return;}
+    if(t.id==='setUnit'){ui.unit=t.value;ui.line='';render();return;}
+    if(t.id==='fcli'){ui.cli=t.value;render();return;}
+    if(t.id==='fkwp'){ui.kwpf=t.value;render();return;}
+    if(t.id==='freg'){ui.region=t.value;render();return;}
     if(t.id==='freason'){ui.reason=t.value;if(t.value&&ui.view==='pipeline')ui.showClosed=true;render();return;}
     if(t.id==='pmin'){ui.probMin=Math.max(0,Math.min(100,+t.value||0));render();return;}
     if(t.id==='kthr'){ui.kwpThr=Math.max(0,parseNum(t.value));render();return;}
     if(t.id==='fsince'){ui.since=t.value;render();return;}
     if(t.id==='fsincemode'){ui.sinceMode=t.value;render();return;}
     if(t.id==='fclosed'){ui.showClosed=t.checked;render();return;}
-    if(t.id==='importFile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=normalize(JSON.parse(r.result));if(!d.settings||!Array.isArray(d.projects))throw 0;db=normalize(mergeDb(db,d));commit();toast(`Importado: ${live(d.projects).length} proyectos combinados`);}catch(err){toast('⚠ Archivo no válido');}t.value='';};r.readAsText(t.files[0]);}
+    if(t.id==='importFile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=normalize(JSON.parse(r.result));if(!d.settings||!Array.isArray(d.projects))throw 0;
+      if(TEST_MODE){db=d;commit();if(!me||!userOf(me)||userOf(me).deleted)setTimeout(whoModal,50);toast(`Datos reemplazados: ${live(d.projects).length} proyectos (copia de prueba)`);}
+      else{db=normalize(mergeDb(db,d));commit();toast(`Importado: ${live(d.projects).length} proyectos combinados`);}}catch(err){toast('⚠ Archivo no válido');}t.value='';};r.readAsText(t.files[0]);}
   });
   $('#fq').addEventListener('input',e=>{ui.q=e.target.value;renderView();});
   document.addEventListener('keydown',e=>{
@@ -1178,17 +1393,25 @@ function wire(){
       const id=e.target.id;
       if(id==='nck'){e.preventDefault();ACT.addCk();}
       else if(id==='na-title'){e.preventDefault();ACT.addActInline();}
-      else if(id==='newUser'){ACT.addUser();}else if(id==='newStage'){ACT.addStage();}else if(id==='newLine'){ACT.addLine();}
+      else if(id==='newUser'){ACT.addUser();}else if(id==='newStage'){ACT.addStage();}else if(id==='newGroup'){ACT.addGroup();}else if(id==='newLine'){ACT.addLine();}
       else if(e.target.dataset&&(e.target.dataset.pf||e.target.dataset.coll||e.target.dataset.sf||e.target.dataset.af)&&e.target.tagName==='INPUT')e.target.blur();
     }
     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&e.target.id==='nnote'){e.preventDefault();ACT.addNote();}
   });
   document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRender&&!isTyping()&&!$('#modal.on'))render();},250);});
   // drag & drop
+  let dragAct=null;
+  document.addEventListener('dragstart',e=>{const ev=e.target.closest&&e.target.closest('[data-actid]');if(!ev)return;dragAct=ev.dataset.actid;e.dataTransfer.setData('text/plain',dragAct);e.dataTransfer.effectAllowed='move';},true);
+  document.addEventListener('dragover',e=>{if(!dragAct)return;const d=e.target.closest&&e.target.closest('[data-day]');if(!d)return;e.preventDefault();$$('[data-day].over').forEach(x=>x!==d&&x.classList.remove('over'));d.classList.add('over');});
+  document.addEventListener('dragend',()=>{dragAct=null;$$('[data-day].over').forEach(x=>x.classList.remove('over'));});
+  document.addEventListener('drop',e=>{if(!dragAct)return;const d=e.target.closest&&e.target.closest('[data-day]');const id=dragAct;dragAct=null;$$('[data-day].over').forEach(x=>x.classList.remove('over'));if(!d)return;e.preventDefault();
+    const a=find(db.activities,id);if(!a||a.due===d.dataset.day)return;const old=a.due;a.due=d.dataset.day;touch(a);const p=projOf(a.projectId);if(p){log(p,`reprogramó «${a.title}» del ${fdate(old)} al ${fdate(a.due)}`);touch(p);}commit();toast(`Reprogramada para el ${fdate(a.due)}`);});
   document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.card');if(!c)return;dragId=c.dataset.id;e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move';c.classList.add('dragging');});
   document.addEventListener('dragend',()=>{dragId=null;$$('.dragging').forEach(x=>x.classList.remove('dragging'));$$('.col.over').forEach(x=>x.classList.remove('over'));});
   document.addEventListener('dragover',e=>{if(!dragId)return;const col=e.target.closest&&e.target.closest('.col');if(!col)return;e.preventDefault();$$('.col.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over');});
-  document.addEventListener('drop',e=>{if(!dragId)return;const col=e.target.closest&&e.target.closest('.col');if(!col)return;e.preventDefault();const p=projOf(dragId);dragId=null;if(p)moveStage(p,col.dataset.stage);});
+  document.addEventListener('drop',e=>{if(!dragId)return;const col=e.target.closest&&e.target.closest('.col');if(!col)return;e.preventDefault();const p=projOf(dragId);dragId=null;if(!p)return;
+    if(col.dataset.stage)return moveStage(p,col.dataset.stage);
+    const st=stagesOfGroup(col.dataset.group);if(!st.length||st.some(s=>s.id===p.stage))return;moveStage(p,st[0].id);});
   // tooltip
   const tip=$('#tip');
   document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.display='none';return;}tip.textContent=t.dataset.tip;tip.style.display='block';});
@@ -1201,6 +1424,7 @@ function wire(){
 
 /* ---------- inicio ---------- */
 function init(){
+  if(TEST_MODE){$('#testbar').style.display='block';document.title='🧪 PRUEBAS · CRM';}
   try{const raw=ls.get(KEY);db=raw?normalize(JSON.parse(raw)):null;}catch(e){db=null;}
   if(!db)db=normalize(demoDb());
   saveLocal();wire();render();
