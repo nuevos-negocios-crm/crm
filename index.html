@@ -480,7 +480,9 @@ const accOf=id=>{const a=find(db.accounts,id);return a&&!a.deleted?a:null;};
 const projOf=id=>{const p=find(db.projects,id);return p&&!p.deleted?p:null;};
 const userName=id=>userOf(id)?.name||'—';
 const meName=()=>userName(me);
-const toCLP=p=>(+p.value||0)*(p.currency==='UF'?(+S().uf||0):p.currency==='USD'?(+S().usd||0):1);
+const curRate=c=>c==='UF'?(+S().uf||0):c==='USD'?(+S().usd||0):1;
+const toCLP=p=>(+p.value||0)*curRate(p.currency);
+const capexCLP=p=>(+p.capex||0)*curRate(p.currency);
 const probOf=p=>(p.prob!==null&&p.prob!==undefined&&p.prob!=='')?+p.prob:null; // solo la probabilidad indicada en el proyecto
 const weighted=p=>probOf(p)===null?0:toCLP(p)*probOf(p)/100;
 const isOpen=p=>stageOf(p).type==='open';
@@ -692,7 +694,7 @@ function renderPanel(){
   const row=(l,list)=>`<span>${l}</span><span><b>${mshort(sum(list,toCLP))}</b> (${list.length})</span>`;
   const seg=list=>row('Carterizados',list.filter(isCart))+row('No carterizados',list.filter(p=>!isCart(p)))+'<span class="sep"></span>'+row(`≥ ${nf2.format(T)} kWp`,list.filter(big))+row(`&lt; ${nf2.format(T)} kWp`,list.filter(small));
   const crow=(l,n,tip)=>`<span title="${tip||''}">${l}</span><span><b>${n}</b></span>`;
-  const openTxt=crow('Activos',act.length,'Tienen potencia o monto (ya evaluados)')+crow('En evaluación',evalu.length,'Sin potencia ni monto todavía')+'<span class="sep"></span>'+crow('Nuevos (7 días)',newW.length,'Proyectos que ingresaron en los últimos 7 días')+crow('Propuestas enviadas (7 días)',propW,'Proyectos que hoy están en «Propuesta formal enviada» o «En conversación» y llegaron ahí en los últimos 7 días');
+  const openTxt=crow('Activos',act.length,'Tienen potencia o precio de venta (ya evaluados)')+crow('En evaluación',evalu.length,'Sin potencia ni precio de venta todavía')+'<span class="sep"></span>'+crow('Nuevos (7 días)',newW.length,'Proyectos que ingresaron en los últimos 7 días')+crow('Propuestas enviadas (7 días)',propW,'Proyectos que hoy están en «Propuesta formal enviada» o «En conversación» y llegaron ahí en los últimos 7 días');
   const avg=list=>{const k=list.filter(p=>+p.kwp>0);return k.length?sum(k,p=>+p.kwp)/k.length:0;};
   const withK=act.filter(p=>+p.kwp>0);
   const arow=(l,list)=>`<span>${l}</span><span><b>${list.length?nf2.format(Math.round(avg(list)*10)/10)+' kWp':'—'}</b> (${list.length})</span>`;
@@ -740,7 +742,7 @@ function card(p){
   return `<div class="card" draggable="true" data-id="${p.id}" data-act="open">
     ${ui.since?`<div>${changeBadge(p)}</div>`:''}${!(ui.exp||{})[groupIdOf(stageOf(p))]&&stagesOfGroup(groupIdOf(stageOf(p))).length>1?`<div><span class="stgpill" title="Sub-etapa">${esc(stageOf(p).name)}</span></div>`:''}<div class="card-t">${esc(p.title)}</div>
     ${a&&a.name.trim().toLowerCase()!==p.title.trim().toLowerCase()?`<div class="card-a">${esc(a.name)}</div>`:''}
-    <div class="card-row">${toCLP(p)?`<span class="money">${mshort(toCLP(p))}</span>`:'<span class="muted small">Sin monto</span>'}${p.currency!=='CLP'&&p.value?`<span class="muted small">${nf2.format(p.value)} ${p.currency}</span>`:''}${p.kwp?`<span class="muted small">· ${fkwp(p.kwp)}</span>`:''}<span class="grow"></span>${stars(p.priority)}</div>
+    <div class="card-row">${toCLP(p)?`<span class="money">${mshort(toCLP(p))}</span>`:'<span class="muted small">Sin precio de venta</span>'}${p.currency!=='CLP'&&p.value?`<span class="muted small">${nf2.format(p.value)} ${p.currency}</span>`:''}${p.kwp?`<span class="muted small">· ${fkwp(p.kwp)}</span>`:''}<span class="grow"></span>${stars(p.priority)}</div>
     <div class="card-row">${chip(l)}${p.abastible?`<span class="chip" title="Cliente Abastible${p.cart?' carterizado':''}">🅰${p.cart?' cart.':''}</span>`:''}${p.origin?`<span class="chip" title="Origen">↳ ${esc(p.origin)}</span>`:''}</div>
     ${['lost','won'].includes(stageOf(p).type)?`<div class="card-row"><span class="pill small ${stageOf(p).type==='won'?'ok':'bad'}" title="Motivo">${esc(reasonKey(p,stageOf(p).type))}</span></div>`:''}
     <div class="card-row">${na?dueBadge(na):(isOpen(p)?'<span class="pill warn small" title="Sin próxima actividad planificada">⚠ Sin actividad</span>':'')}${ck.length?`<span class="pill small" title="Checklist">☑ ${done}/${ck.length}</span>`:''}<span class="grow"></span>${avatar(u)}</div>
@@ -778,7 +780,8 @@ const COLS=[
   {k:'origin',l:'Origen',v:p=>(p.origin||'').toLowerCase()},
   {k:'owner',l:'Responsable',v:p=>userName(p.owner)},
   {k:'kwp',l:'kWp',num:1,v:p=>+p.kwp||0},
-  {k:'value',l:'Valor (CLP)',num:1,v:toCLP},
+  {k:'value',l:'Precio de venta (CLP)',num:1,v:toCLP},
+  {k:'capex',l:'CAPEX (CLP)',num:1,v:capexCLP},
   {k:'prob',l:'Prob.',num:1,v:p=>probOf(p)??-1},
   {k:'weighted',l:'Ponderado',num:1,v:weighted},
   {k:'closeDate',l:'Cierre est.',v:p=>p.closeDate||'9999'},
@@ -800,13 +803,14 @@ function renderTable(){
     <td><span style="display:inline-flex;gap:6px;align-items:center">${avatar(userOf(p.owner))}${esc(userName(p.owner))}</span></td>
     <td class="num">${p.kwp?nf2.format(p.kwp):'—'}</td>
     <td class="num">${money(toCLP(p))}${p.currency!=='CLP'?`<div class="muted small">${nf2.format(p.value||0)} ${p.currency}</div>`:''}</td>
+    <td class="num">${p.capex?money(capexCLP(p))+(p.currency!=='CLP'?`<div class="muted small">${nf2.format(p.capex)} ${p.currency}</div>`:''):'—'}</td>
     <td class="num">${probOf(p)===null?'<span class="muted">—</span>':probOf(p)+'%'}</td>
     <td class="num">${isOpen(p)&&probOf(p)!==null?money(weighted(p)):'—'}</td>
     <td>${fdate(p.closeDate)}</td>
     <td>${nextAct(p)?dueBadge(nextAct(p)):(isOpen(p)?'<span class="pill warn small">⚠ Sin actividad</span>':'—')}</td>
     <td>${lastActivity(p)?fdt(lastActivity(p)):'—'}${ui.since?' '+changeBadge(p):''}</td>
-  </tr>`;}).join('')||`<tr><td colspan="13" class="empty">Sin resultados.</td></tr>`}</tbody>
-  <tfoot><tr><td colspan="7">Total</td><td class="num">${money(tot)}</td><td></td><td class="num">${money(tw)}</td><td colspan="3"></td></tr></tfoot></table></div>`;
+  </tr>`;}).join('')||`<tr><td colspan="14" class="empty">Sin resultados.</td></tr>`}</tbody>
+  <tfoot><tr><td colspan="7">Total</td><td class="num">${money(tot)}</td><td class="num">${money(ps.reduce((s,p)=>s+capexCLP(p),0))}</td><td></td><td class="num">${money(tw)}</td><td colspan="3"></td></tr></tfoot></table></div>`;
 }
 
 /* ---------- vista: actividades ---------- */
@@ -1010,7 +1014,8 @@ function renderDrawer(){
       <label class="fld"><span>Origen</span><input type="text" data-pf="origin" list="dl-origin" value="${esc(p.origin||'')}" placeholder="Ej: Prospección, Web Pyme…"></label>
       <label class="fld"><span>Región</span><select data-pf="region">${regionOpts(regionOf(p),'—')}</select></label>
       <label class="fld"><span>Potencia (kWp)</span><input type="text" inputmode="decimal" data-pf="kwp" value="${p.kwp?nf2.format(p.kwp):''}" placeholder="—"></label>
-      <label class="fld"><span>Valor</span><div style="display:flex;gap:6px"><input type="text" inputmode="decimal" data-pf="value" value="${nf2.format(p.value||0)}" style="flex:1;min-width:0"><select data-pf="currency" style="width:78px">${curOpts(p.currency)}</select></div></label>
+      <label class="fld"><span>Precio de venta</span><div style="display:flex;gap:6px"><input type="text" inputmode="decimal" data-pf="value" value="${nf2.format(p.value||0)}" style="flex:1;min-width:0"><select data-pf="currency" style="width:78px">${curOpts(p.currency)}</select></div></label>
+      <label class="fld"><span>CAPEX <span class="muted">(${esc(p.currency||'CLP')})</span></span><input type="text" inputmode="decimal" data-pf="capex" value="${p.capex?nf2.format(p.capex):''}" placeholder="—"></label>
       <label class="fld"><span>Probabilidad de cierre %</span><input type="number" min="0" max="100" data-pf="prob" value="${p.prob??''}" placeholder="Sin definir"></label>
       <label class="fld"><span>Cierre estimado</span><input type="date" data-pf="closeDate" value="${esc(p.closeDate||'')}"></label>
       <div class="fld"><span>Prioridad</span><div>${stars(p.priority,true)}</div></div>
@@ -1020,7 +1025,7 @@ function renderDrawer(){
       <label class="chk" style="${p.abastible?'':'opacity:.45'}"><input type="checkbox" data-pf="cart" ${p.cart?'checked':''} ${p.abastible?'':'disabled'}> ¿Cliente carterizado?</label></div>
     <datalist id="dl-origin">${origins().map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
     ${contactCard(p)}
-    <div class="note" style="margin-top:10px">Equivale a <b>${money(toCLP(p))}</b>${isOpen(p)?` · ponderado <b>${money(weighted(p))}</b>`:''}${p.closedAt?` · cerrado el ${fdate(p.closedAt)}`:''}</div>
+    <div class="note" style="margin-top:10px">Equivale a <b>${money(toCLP(p))}</b>${p.capex?` · CAPEX <b>${money(capexCLP(p))}</b>`:''}${isOpen(p)&&probOf(p)!==null?` · ponderado <b>${money(weighted(p))}</b>`:''}${p.closedAt?` · cerrado el ${fdate(p.closedAt)}`:''}</div>
     ${['lost','won'].includes(s.type)?`<div class="ccard" style="display:flex;gap:8px;align-items:center"><span class="muted small">${s.type==='won'?'Motivo de ganado':'Motivo de pérdida'}:</span><b>${esc(p[reasonField(s.type)]||'Sin motivo')}</b><span class="grow"></span><button class="btn sm" data-act="editReason">✎ Cambiar motivo</button></div>`:''}
     <label class="fld" style="margin-top:10px"><span>Etiquetas (separadas por coma)</span><input type="text" data-pf="tags" value="${esc((p.tags||[]).join(', '))}" placeholder="cliente libre, licitación, …"></label>
     <label class="fld" style="margin-top:10px"><span>Descripción</span><textarea data-pf="description" rows="3">${esc(p.description||'')}</textarea></label>
@@ -1050,6 +1055,7 @@ function setPF(p,f,v){
   if(f==='contactId'&&v==='__new'){contactModal(null,p.accountId,c=>{p.contactId=c.id;touch(p);commit();});renderDrawer();return;}
   if(f==='value')v=parseNum(v);
   if(f==='kwp')v=parseNum(v)||null;
+  if(f==='capex')v=parseNum(v)||null;
   if(f==='origin')v=v.trim();
   if(f==='abastible'||f==='cart'){v=!!v;if(f==='abastible'&&!v&&p.cart){p.cart=false;}}
   if(f==='prob')v=v===''?null:Math.max(0,Math.min(100,+v||0));
@@ -1060,13 +1066,14 @@ function setPF(p,f,v){
   p[f]=v;
   if(f==='accountId')p.contactId='';
   if(f==='owner')log(p,`reasignó el proyecto a ${userName(v)}`);
-  if(f==='value'||f==='currency')log(p,`cambió el valor a ${nf2.format(p.value||0)} ${p.currency}`);
+  if(f==='value'||f==='currency')log(p,`cambió el precio de venta a ${nf2.format(p.value||0)} ${p.currency}`);
+  if(f==='capex')log(p,`cambió el CAPEX a ${v?nf2.format(v)+' '+p.currency:'—'}`);
   if(f==='origin')log(p,`cambió el origen a «${v||'—'}»`);
   if(f==='region')log(p,`cambió la región a «${v||'—'}»`);
   if(f==='abastible')log(p,v?'marcó como cliente Abastible':'desmarcó cliente Abastible');
   if(f==='cart')log(p,v?'marcó como cliente carterizado':'desmarcó cliente carterizado');
   touch(p);
-  const structural=['accountId','contactId','currency','value','prob','kwp','abastible','cart'].includes(f);
+  const structural=['accountId','contactId','currency','value','capex','prob','kwp','abastible','cart'].includes(f);
   commit('view');
   if(structural)renderDrawer();
 }
@@ -1108,7 +1115,8 @@ function projectModal(preset={}){
     ${F('Región',`<select name="region">${regionOpts('','—')}</select>`)}
     ${F('Responsable',`<select name="owner">${userOpts(me)}</select>`)}
     ${F('Etapa',`<select name="stage">${stageOpts(preset.stage||stages()[0]?.id)}</select>`)}
-    ${F('Valor','<input type="text" name="value" inputmode="decimal" placeholder="0">')}
+    ${F('Precio de venta','<input type="text" name="value" inputmode="decimal" placeholder="0">')}
+    ${F('CAPEX','<input type="text" name="capex" inputmode="decimal" placeholder="—">')}
     ${F('Moneda',`<select name="currency">${curOpts('CLP')}</select>`)}
     ${F('Potencia (kWp)','<input type="text" name="kwp" inputmode="decimal" placeholder="—">')}
     ${F('Cierre estimado',`<input type="date" name="closeDate" value="${addDays(today(),60)}">`)}
@@ -1122,7 +1130,7 @@ function projectModal(preset={}){
     let contactId='';
     if(d.cName&&d.cName.trim()){const c=touch({id:uid(),accountId,name:d.cName.trim(),role:'',email:(d.cEmail||'').trim(),phone:(d.cPhone||'').trim(),createdAt:now()});db.contacts.push(c);contactId=c.id;}
     const st=find(S().stages,d.stage);
-    const p=touch({id:uid(),unit:ui.unit,region:d.region||'',abastible:!!d.cliAbas,cart:!!d.cliAbas&&!!d.cliCart,title:d.title.trim(),accountId,contactId,stage:d.stage,value:parseNum(d.value),currency:d.currency,prob:null,owner:d.owner,line:d.line,origin:(d.origin||'').trim(),kwp:parseNum(d.kwp)||null,closeDate:d.closeDate,priority:0,tags:[],description:'',lostReason:'',closedAt:st&&st.type!=='open'?today():null,checklist:[],notes:[],createdAt:now()});
+    const p=touch({id:uid(),unit:ui.unit,region:d.region||'',abastible:!!d.cliAbas,cart:!!d.cliAbas&&!!d.cliCart,title:d.title.trim(),accountId,contactId,stage:d.stage,value:parseNum(d.value),capex:parseNum(d.capex)||null,currency:d.currency,prob:null,owner:d.owner,line:d.line,origin:(d.origin||'').trim(),kwp:parseNum(d.kwp)||null,closeDate:d.closeDate,priority:0,tags:[],description:'',lostReason:'',closedAt:st&&st.type!=='open'?today():null,checklist:[],notes:[],createdAt:now()});
     log(p,'creó el proyecto');db.projects.push(p);ui.open=p.id;commit();
     if(st&&(st.type==='lost'||st.type==='won'))setTimeout(()=>reasonModal(p,st.type,r=>{p[reasonField(st.type)]=r;log(p,`registró motivo de ${st.type==='won'?'ganado':'pérdida'}: ${r}`);touch(p);commit();}),60);
   }});
@@ -1211,7 +1219,7 @@ const ACT={
   ckToggle(el){const p=projOf(ui.open);const x=p&&find(p.checklist,el.dataset.id);if(!x)return;x.done=!x.done;x.updatedAt=now();touch(p);commit();},
   ckDel(el){const p=projOf(ui.open);const x=p&&find(p.checklist,el.dataset.id);if(!x)return;x.deleted=true;x.updatedAt=now();touch(p);commit();},
   addNote(){const p=projOf(ui.open);const t=$('#nnote').value.trim();if(!p||!t)return;log(p,t,'note');touch(p);commit();},
-  sort(el){const k=el.dataset.v;ui.sort=ui.sort.k===k?{k,d:-ui.sort.d}:{k,d:['value','weighted','prob','priority','kwp','last'].includes(k)?-1:1};renderView();updateShell();},
+  sort(el){const k=el.dataset.v;ui.sort=ui.sort.k===k?{k,d:-ui.sort.d}:{k,d:['value','capex','weighted','prob','priority','kwp','last'].includes(k)?-1:1};renderView();updateShell();},
   csv(){exportCsv();},
   filterOwner(el){ui.owner=el.dataset.v;ui.view='pipeline';render();},
   selAcc(el){ui.acc=el.dataset.id;renderView();updateShell();},
@@ -1252,9 +1260,9 @@ const ACT={
     for(const k of ['projects','accounts','contacts','activities'])live(db[k]).forEach(r=>{r.deleted=true;touch(r);});ui.open=null;commit();toast('Datos vaciados');}
 };
 function exportCsv(){
-  const head=['Proyecto','Cliente','Etapa principal','Etapa','Línea','Origen','Región','Responsable','Contacto','Teléfono','Email','Potencia kWp','Valor','Moneda','Valor CLP','Probabilidad %','Ponderado CLP','Cierre estimado','Próxima actividad','Fecha próx. actividad','Motivo pérdida','Motivo ganado','Cliente Abastible','Cliente carterizado','Etiquetas'];
+  const head=['Proyecto','Cliente','Etapa principal','Etapa','Línea','Origen','Región','Responsable','Contacto','Teléfono','Email','Potencia kWp','Precio de venta','Moneda','Precio de venta CLP','CAPEX','CAPEX CLP','Probabilidad %','Ponderado CLP','Cierre estimado','Próxima actividad','Fecha próx. actividad','Motivo pérdida','Motivo ganado','Cliente Abastible','Cliente carterizado','Etiquetas'];
   const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  const rows=filtered().map(p=>{const n=nextAct(p);const c=contactOf(p.contactId);return [p.title,accOf(p.accountId)?.name||'',groupOf(stageOf(p)).name,stageOf(p).name,lineOf(p.line)?.name||'',p.origin||'',regionOf(p),userName(p.owner),c?.name||'',c?.phone||'',c?.email||'',String(p.kwp||'').replace('.',','),String(p.value||0).replace('.',','),p.currency,Math.round(toCLP(p)),probOf(p)??'',probOf(p)===null?'':Math.round(weighted(p)),p.closeDate||'',n?.title||'',n?.due||'',p.lostReason||'',p.wonReason||'',p.abastible?'Sí':'No',p.abastible&&p.cart?'Sí':'No',(p.tags||[]).join(', ')];});
+  const rows=filtered().map(p=>{const n=nextAct(p);const c=contactOf(p.contactId);return [p.title,accOf(p.accountId)?.name||'',groupOf(stageOf(p)).name,stageOf(p).name,lineOf(p.line)?.name||'',p.origin||'',regionOf(p),userName(p.owner),c?.name||'',c?.phone||'',c?.email||'',String(p.kwp||'').replace('.',','),String(p.value||0).replace('.',','),p.currency,Math.round(toCLP(p)),String(p.capex||'').replace('.',','),p.capex?Math.round(capexCLP(p)):'',probOf(p)??'',probOf(p)===null?'':Math.round(weighted(p)),p.closeDate||'',n?.title||'',n?.due||'',p.lostReason||'',p.wonReason||'',p.abastible?'Sí':'No',p.abastible&&p.cart?'Sí':'No',(p.tags||[]).join(', ')];});
   download(`crm-proyectos-${today()}.csv`,'﻿'+[head,...rows].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');
 }
 
