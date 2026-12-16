@@ -1020,8 +1020,8 @@ function renderSettings(){
   <div class="set-sec"><h3>Líneas de negocio · ${esc(curUnit().name)}</h3><p class="help">Sirven para clasificar y filtrar proyectos.</p>${lRows}
     <div class="addrow"><input type="text" id="newLine" placeholder="Nueva línea"><button class="btn" data-act="addLine">+ Agregar</button></div></div>
 
-  <div class="set-sec"><h3>Datos</h3><p class="help">Respaldo manual y limpieza. Importar combina el archivo con los datos actuales (no borra nada).</p>
-    <div class="rowed"><button class="btn" data-act="exportJson">⬇ Exportar respaldo (JSON)</button><button class="btn" data-act="importJson">⬆ Importar JSON${TEST_MODE?' (reemplaza los datos de prueba)':''}</button><button class="btn" data-act="csv">⬇ Proyectos a CSV</button><button class="btn danger" data-act="wipe">Vaciar proyectos, clientes y actividades</button></div></div>`;
+  <div class="set-sec"><h3>Datos</h3><p class="help">Respaldo manual. Importar combina el archivo con los datos actuales (no borra nada).</p>
+    <div class="rowed"><button class="btn" data-act="exportJson">⬇ Exportar respaldo (JSON)</button><button class="btn" data-act="importJson">⬆ Importar JSON${TEST_MODE?' (reemplaza los datos de prueba)':''}</button><button class="btn" data-act="csv">⬇ Proyectos a CSV</button></div></div>`;
 }
 
 /* ---------- drawer de proyecto ---------- */
@@ -1299,8 +1299,7 @@ const ACT={
   async ghDisconnect(){if(!await confirmBox('¿Desconectar GitHub en este navegador? Los datos locales se mantienen.','Desconectar'))return;gh=null;ls.del(GHKEY);sync$.err=null;render();},
   exportJson(){download(`crm-respaldo-${today()}.json`,JSON.stringify(db,null,1),'application/json');},
   importJson(){$('#importFile').click();},
-  async wipe(){if(!await confirmBox('Se eliminarán todos los proyectos, clientes, contactos y actividades (se mantienen equipo, etapas y líneas). Si estás conectado a GitHub, se borrarán para todo el equipo.','Vaciar todo'))return;
-    for(const k of ['projects','accounts','contacts','activities'])live(db[k]).forEach(r=>{r.deleted=true;touch(r);});ui.open=null;commit();toast('Datos vaciados');}
+
 };
 function exportCsv(){
   const head=['Proyecto','Cliente','Etapa principal','Etapa','Línea','Origen','Región','Responsable','Contacto','Teléfono','Email','Potencia kWp','Precio de venta','Moneda','Precio de venta CLP','CAPEX','CAPEX CLP','Probabilidad %','Ponderado CLP','Cierre estimado','Próxima actividad','Fecha próx. actividad','Motivo pérdida','Motivo ganado','Cliente Abastible','Cliente carterizado','Etiquetas'];
