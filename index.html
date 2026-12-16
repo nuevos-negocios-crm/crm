@@ -343,6 +343,7 @@ html:root{
 <div id="toast"></div>
 <div id="tip"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 
 <script>
 'use strict';
@@ -833,7 +834,7 @@ function renderTable(){
   const c=COLS.find(c=>c.k===ui.sort.k)||COLS.find(c=>c.k==='closeDate'), d=ui.sort.d||1;
   const ps=filtered().sort((a,b)=>{const x=c.v(a),y=c.v(b);return (x>y?1:x<y?-1:0)*d;});
   const tot=ps.reduce((s,p)=>s+toCLP(p),0), tw=ps.filter(isOpen).reduce((s,p)=>s+weighted(p),0);
-  return `${sinceBar(ps)}<div class="toolbar"><span class="muted">${ps.length} proyecto(s)</span><span class="grow"></span><button class="btn sm" data-act="csv">⬇ Exportar CSV</button></div>
+  return `${sinceBar(ps)}<div class="toolbar"><span class="muted">${ps.length} proyecto(s)</span><span class="grow"></span><button class="btn sm" data-act="xlsx">⬇ Exportar Excel</button></div>
   <div class="tbl-wrap"><table><thead><tr>${COLS.map(x=>`<th class="${x.num?'num':''}" data-act="sort" data-v="${x.k}">${x.l}${x.k===c.k?(d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>
   <tbody>${ps.map(p=>{const s=stageOf(p);return `<tr data-act="open" data-id="${p.id}">
     <td style="white-space:normal;min-width:200px;font-weight:600">${p.priority?stars(p.priority)+' ':''}${esc(p.title)}</td>
@@ -1020,8 +1021,8 @@ function renderSettings(){
   <div class="set-sec"><h3>Líneas de negocio · ${esc(curUnit().name)}</h3><p class="help">Sirven para clasificar y filtrar proyectos.</p>${lRows}
     <div class="addrow"><input type="text" id="newLine" placeholder="Nueva línea"><button class="btn" data-act="addLine">+ Agregar</button></div></div>
 
-  <div class="set-sec"><h3>Datos</h3><p class="help">Respaldo manual. Importar combina el archivo con los datos actuales (no borra nada).</p>
-    <div class="rowed"><button class="btn" data-act="exportJson">⬇ Exportar respaldo (JSON)</button><button class="btn" data-act="importJson">⬆ Importar JSON${TEST_MODE?' (reemplaza los datos de prueba)':''}</button><button class="btn" data-act="csv">⬇ Proyectos a CSV</button></div></div>`;
+  <div class="set-sec"><h3>Datos</h3><p class="help">Respaldo manual. Importar JSON combina el archivo con los datos actuales (no borra nada). Exportar a Excel descarga los proyectos que estás viendo; Subir Excel agrega o actualiza proyectos usando ese mismo formato y muestra un resumen antes de aplicar.</p>
+    <div class="rowed"><button class="btn" data-act="exportJson">⬇ Exportar respaldo (JSON)</button><button class="btn" data-act="importJson">⬆ Importar JSON${TEST_MODE?' (reemplaza los datos de prueba)':''}</button><button class="btn" data-act="xlsx">⬇ Exportar a Excel</button><button class="btn" data-act="xlsxUp">⬆ Subir Excel</button></div></div>`;
 }
 
 /* ---------- drawer de proyecto ---------- */
@@ -1263,6 +1264,8 @@ const ACT={
   addNote(){const p=projOf(ui.open);const t=$('#nnote').value.trim();if(!p||!t)return;log(p,t,'note');touch(p);commit();},
   sort(el){const k=el.dataset.v;ui.sort=ui.sort.k===k?{k,d:-ui.sort.d}:{k,d:['value','capex','weighted','prob','priority','kwp','last'].includes(k)?-1:1};renderView();updateShell();},
   csv(){exportCsv();},
+  xlsx(){exportXlsx();},
+  xlsxUp(){$('#xlsxFile').click();},
   filterOwner(el){ui.owner=el.dataset.v;ui.view='pipeline';render();},
   selAcc(el){ui.acc=el.dataset.id;renderView();updateShell();},
   newAcc(){accountModal(null);},
@@ -1306,6 +1309,230 @@ function exportCsv(){
   const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
   const rows=filtered().map(p=>{const n=nextAct(p);const c=contactOf(p.contactId);return [p.title,accOf(p.accountId)?.name||'',groupOf(stageOf(p)).name,stageOf(p).name,lineOf(p.line)?.name||'',p.origin||'',regionOf(p),userName(p.owner),c?.name||'',c?.phone||'',c?.email||'',String(p.kwp||'').replace('.',','),String(p.value||0).replace('.',','),p.currency,Math.round(toCLP(p)),String(p.capex||'').replace('.',','),p.capex?Math.round(capexCLP(p)):'',probOf(p)??'',probOf(p)===null?'':Math.round(weighted(p)),p.closeDate||'',n?.title||'',n?.due||'',p.lostReason||'',p.wonReason||'',p.abastible?'Sí':'No',p.abastible&&p.cart?'Sí':'No',(p.tags||[]).join(', ')];});
   download(`crm-proyectos-${today()}.csv`,'﻿'+[head,...rows].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+}
+
+/* ---------- Excel (.xlsx) sin librerías: exportar y subir proyectos ---------- */
+const XL={};
+XL.crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+XL.crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=XL.crcT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+XL.zip=files=>{ // ZIP sin compresión: [{name,data}] → Blob .xlsx
+  const enc=new TextEncoder(), parts=[], cen=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name), d=enc.encode(f.data), crc=XL.crc(d);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(h.buffer,nm,d);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(c.buffer,nm);off+=30+nm.length+d.length;
+  }
+  const cs=cen.reduce((s,x)=>s+x.byteLength,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+};
+XL.col=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+XL.x=v=>String(v??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+XL.serial=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?(Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5:null;};
+// estilos: 0 normal · 1 encabezado · 2 encabezado calculado · 3 fecha · 4 entero · 5 decimal · 6 gris (ID/calculado) · 7 entero gris · 8 fecha gris
+XL.styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd-mm-yyyy"/></numFmts>
+<fonts count="4"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font><font><i/><sz val="10"/><color rgb="FF8C8F91"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FF54585A"/><name val="Calibri"/><family val="2"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFE5100"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEEEEF"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="164" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+XL.cell=(ref,v,s=0)=>{
+  if(v===null||v===undefined||v==='')return '';
+  if(typeof v==='number')return isFinite(v)?`<c r="${ref}" s="${s}"><v>${v}</v></c>`:'';
+  return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${XL.x(v)}</t></is></c>`;
+};
+XL.sheet=({rows,widths=[],freeze=false,filter=false,validations=[]})=>{
+  const ncol=Math.max(1,...rows.map(r=>r.length));
+  const data=rows.map((r,i)=>`<row r="${i+1}">${r.map((c,j)=>{const o=(c&&typeof c==='object')?c:{v:c};return XL.cell(XL.col(j)+(i+1),o.v,o.s||0);}).join('')}</row>`).join('');
+  const cols=widths.length?`<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:'';
+  const view=freeze?`<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`:`<sheetViews><sheetView workbookViewId="0"/></sheetViews>`;
+  const af=filter&&rows.length?`<autoFilter ref="A1:${XL.col(ncol-1)}${rows.length}"/>`:'';
+  const dv=validations.length?`<dataValidations count="${validations.length}">${validations.map(v=>`<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorStyle="${v.strict?'stop':'information'}" errorTitle="Valor no válido" error="Elige un valor de la lista (hoja Listas)." sqref="${v.ref}"><formula1>${XL.x(v.list)}</formula1></dataValidation>`).join('')}</dataValidations>`:'';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${XL.col(ncol-1)}${Math.max(1,rows.length)}"/>${view}<sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${data}</sheetData>${af}${dv}</worksheet>`;
+};
+XL.book=sheets=>{ // [{name,xml}] → Blob
+  const files=[
+    {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+    {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${XL.x(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml',data:XL.styles},
+    ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:s.xml}))
+  ];
+  return XL.zip(files);
+};
+// --- lectura ---
+XL.unzip=async buf=>{
+  const dv=new DataView(buf), u8=new Uint8Array(buf), dec=new TextDecoder();let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}
+  if(e<0)throw new Error('el archivo no es un Excel (.xlsx)');
+  const n=dv.getUint16(e+10,true), out={};let p=dv.getUint32(e+16,true);
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw new Error('archivo dañado');
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl)), start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    out[name]={method,data:u8.subarray(start,start+csize)};p+=46+nl+xl+cl;
+  }
+  return {async text(name){const f=out[name];if(!f)return null;if(f.method===0)return dec.decode(f.data);
+    if(f.method===8){if(typeof DecompressionStream==='undefined')throw new Error('este navegador no puede leer Excel; usa Chrome o Edge actualizado');return await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();}
+    throw new Error('compresión no soportada');}};
+};
+XL.read=async file=>{ // → [{name,rows:[[...]]}]
+  const z=await XL.unzip(await file.arrayBuffer()), P=s=>new DOMParser().parseFromString(s||'<x/>','application/xml'), E=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+  const wb=P(await z.text('xl/workbook.xml')), rels=P(await z.text('xl/_rels/workbook.xml.rels')), rmap={};
+  E(rels,'Relationship').forEach(r=>{rmap[r.getAttribute('Id')]=r.getAttribute('Target');});
+  const ssx=await z.text('xl/sharedStrings.xml'), ss=ssx?E(P(ssx),'si').map(si=>E(si,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')):[];
+  const out=[];
+  for(const sh of E(wb,'sheet')){
+    const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let tg=rmap[rid]||'';
+    tg=tg.startsWith('/')?tg.slice(1):'xl/'+tg.replace(/^\.\//,'');
+    const doc=P(await z.text(tg)), rows=[];
+    E(doc,'row').forEach((r,ri)=>{const rn=(+r.getAttribute('r')||ri+1)-1, row=[];let ci=0;
+      E(r,'c').forEach(c=>{const ref=c.getAttribute('r');if(ref){const L=ref.replace(/\d+/g,'');ci=0;for(const ch of L)ci=ci*26+(ch.charCodeAt(0)-64);ci--;}
+        const t=c.getAttribute('t'), vEl=E(c,'v')[0], v=vEl?vEl.textContent:null;let val=null;
+        if(t==='s')val=v!==null?ss[+v]??'':null;else if(t==='inlineStr')val=E(c,'t').map(x=>x.textContent).join('');else if(t==='b')val=v==='1';else if(t==='str'||t==='e')val=v;else if(v!==null&&v!=='')val=Number(v);
+        row[ci]=val;ci++;});
+      rows[rn]=row;});
+    out.push({name:sh.getAttribute('name')||'',rows:Array.from(rows,r=>r||[])});
+  }
+  return out;
+};
+
+// --- columnas de la hoja Proyectos (las «calc» se exportan pero se ignoran al subir) ---
+const XL_COLS=[
+  {h:'ID (no modificar)',k:'id',w:14},{h:'Proyecto',k:'title',w:34},{h:'Cliente',k:'account',w:28},{h:'Etapa principal',calc:1,w:26},{h:'Etapa',k:'stage',w:26,list:'A'},
+  {h:'Línea',k:'line',w:16,list:'C'},{h:'Origen',k:'origin',w:20,list:'I',loose:1},{h:'Región',k:'region',w:20,list:'D'},{h:'Responsable',k:'owner',w:16,list:'B'},
+  {h:'Contacto',k:'cName',w:24},{h:'Teléfono',k:'cPhone',w:16},{h:'Email',k:'cEmail',w:26},{h:'Potencia kWp',k:'kwp',w:13},{h:'Precio de venta',k:'value',w:16},{h:'Moneda',k:'currency',w:9,list:'E'},
+  {h:'Precio de venta CLP',calc:1,w:18},{h:'CAPEX',k:'capex',w:16},{h:'CAPEX CLP',calc:1,w:16},{h:'Probabilidad %',k:'prob',w:13},{h:'Ponderado CLP',calc:1,w:16},{h:'Cierre estimado',k:'closeDate',w:14},
+  {h:'Próxima actividad',calc:1,w:24},{h:'Fecha próx. actividad',calc:1,w:14},{h:'Motivo pérdida',k:'lostReason',w:20,list:'G',loose:1},{h:'Motivo ganado',k:'wonReason',w:20,list:'H',loose:1},
+  {h:'Cliente Abastible',k:'abastible',w:12,list:'F'},{h:'Cliente carterizado',k:'cart',w:12,list:'F'},{h:'Etiquetas',k:'tags',w:22}
+];
+const XL_MAXROWS=2000;
+function exportXlsx(){
+  const ps=filtered(), num=(v,dec)=>({v:(v===null||v===undefined||v==='')?null:+v,s:dec?5:4});
+  const head=XL_COLS.map(c=>({v:c.h,s:c.calc?2:1}));
+  const rows=ps.map(p=>{const n=nextAct(p), c=contactOf(p.contactId), d=c=>({v:XL.serial(c),s:3});return [
+    {v:p.id,s:6},p.title,accOf(p.accountId)?.name||'',{v:groupOf(stageOf(p)).name,s:6},stageOf(p).name,lineOf(p.line)?.name||'',p.origin||'',regionOf(p),userOf(p.owner)?.name||'',
+    c?.name||'',c?.phone||'',c?.email||'',num(p.kwp||null,1),num(p.value||null,p.currency!=='CLP'),p.currency||'CLP',{v:Math.round(toCLP(p))||null,s:7},num(p.capex||null,p.currency!=='CLP'),{v:p.capex?Math.round(capexCLP(p)):null,s:7},
+    num(probOf(p)),{v:probOf(p)===null?null:Math.round(weighted(p)),s:7},d(p.closeDate),{v:n?.title||'',s:6},{v:XL.serial(n?.due),s:8},
+    p.lostReason||'',p.wonReason||'',p.abastible?'Sí':'No',p.abastible&&p.cart?'Sí':'No',(p.tags||[]).join(', ')];});
+  // hoja Listas (valores válidos para los desplegables)
+  const L={A:stages().map(s=>s.name),B:users().map(u=>u.name),C:lines().map(l=>l.name),D:REGIONS,E:['CLP','UF','USD'],F:['Sí','No'],G:reasonList('lost'),H:reasonList('won'),I:origins()};
+  const LH={A:'Etapa',B:'Responsable',C:'Línea',D:'Región',E:'Moneda',F:'Sí / No',G:'Motivo pérdida',H:'Motivo ganado',I:'Origen (o escribe uno nuevo)'};
+  const keys=Object.keys(L), lmax=Math.max(...keys.map(k=>L[k].length));
+  const lrows=[keys.map(k=>({v:LH[k],s:1})),...Array.from({length:lmax},(_,i)=>keys.map(k=>L[k][i]??''))];
+  const last=Math.max(rows.length+1,XL_MAXROWS);
+  const validations=XL_COLS.map((c,i)=>c.list&&L[c.list].length?{ref:`${XL.col(i)}2:${XL.col(i)}${last}`,list:`Listas!$${c.list}$2:$${c.list}$${L[c.list].length+1}`,strict:!c.loose}:null).filter(Boolean);
+  const help=[[{v:'Cómo usar este Excel',s:1}],[''],
+    ['• Exportar a Excel descarga los proyectos que estás viendo (área y filtros activos).'],
+    ['• Subir Excel (Ajustes → Datos) lee la hoja «Proyectos» y muestra un resumen antes de aplicar nada.'],
+    ['• Filas con ID: actualizan ese proyecto. Filas sin ID: se agregan como proyectos nuevos en el área que tengas abierta.'],
+    ['• Celda vacía = no cambia ese dato. Para cambiar un dato, escribe el valor nuevo.'],
+    ['• No modifiques ni copies la columna «ID (no modificar)». Para un proyecto nuevo, deja el ID vacío.'],
+    ['• Las columnas grises (Etapa principal, montos CLP, ponderado y próxima actividad) son calculadas: se ignoran al subir.'],
+    ['• Etapa, Responsable, Línea, Región, Moneda y Sí/No tienen lista desplegable con los valores válidos (hoja «Listas»).'],
+    ['• Montos en la moneda del proyecto (CLP, UF o USD). Fechas como fecha de Excel (dd-mm-aaaa).'],
+    ['• Si un cliente o contacto no existe en el CRM, se crea automáticamente.'],
+    ['• Una fila sin ID con el mismo nombre de un proyecto que ya existe no se agrega, para no duplicarlo.']];
+  const blob=XL.book([
+    {name:'Proyectos',xml:XL.sheet({rows:[head,...rows],widths:XL_COLS.map(c=>c.w),freeze:true,filter:true,validations})},
+    {name:'Listas',xml:XL.sheet({rows:lrows,widths:keys.map(()=>24),freeze:true})},
+    {name:'Instrucciones',xml:XL.sheet({rows:help,widths:[110]})}]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`crm-proyectos-${today()}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
+  toast(`Excel descargado: ${ps.length} proyecto(s)`);
+}
+
+// --- subir Excel ---
+const xlNorm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+async function importXlsx(file){
+  let book;try{book=await XL.read(file);}catch(e){toast('No se pudo leer el Excel: '+e.message);return;}
+  const sh=book.find(s=>xlNorm(s.name)==='proyectos')||book[0];
+  if(!sh){toast('El Excel no tiene hojas');return;}
+  const hi=sh.rows.findIndex(r=>(r||[]).some(c=>xlNorm(c)==='proyecto'));
+  if(hi<0){toast('No encontré la columna «Proyecto» en la hoja '+sh.name);return;}
+  const byH=new Map(XL_COLS.filter(c=>c.k).map(c=>[xlNorm(c.h),c.k]));
+  byH.set('id','id');byH.set('correo','cEmail');byH.set('kwp','kwp');byH.set('potencia (kwp)','kwp');byH.set('probabilidad','prob');byH.set('valor','value');
+  const idx={};(sh.rows[hi]||[]).forEach((h,i)=>{const k=byH.get(xlNorm(h));if(k&&idx[k]===undefined)idx[k]=i;});
+  const str=v=>v===null||v===undefined?'':typeof v==='boolean'?(v?'Sí':'No'):String(v).trim();
+  const num=v=>typeof v==='number'?v:(str(v)?parseNum(str(v)):null);
+  const date=v=>{if(typeof v==='number'&&v>0){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10);}const s=str(v);let m;
+    if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s)))return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;if((m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(s)))return `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`;return s?undefined:null;};
+  const bool=v=>{if(typeof v==='boolean')return v;const s=xlNorm(str(v));if(!s)return null;if(/^(si|s|x|1|true|verdadero)$/.test(s))return true;if(/^(no|n|0|false|falso)$/.test(s))return false;return undefined;};
+  const byName=(list,name,f=x=>x.name)=>{const n=xlNorm(name);return list.find(x=>xlNorm(f(x))===n)||list.find(x=>xlNorm(f(x)).startsWith(n)||n.startsWith(xlNorm(f(x))))||null;};
+  const stList=stages(), uList=users(), lList=lines();
+  const plan=[], seen=new Set();
+  for(let r=hi+1;r<sh.rows.length;r++){
+    const row=sh.rows[r]||[], g=k=>idx[k]===undefined?null:row[idx[k]], fila=r+1, warns=[];
+    const title=str(g('title'));if(!title)continue;
+    const id=str(g('id')), ex=id?live(db.projects).find(p=>p.id===id):null;
+    if(id&&!ex)warns.push('el ID no existe en el CRM; se agrega como nuevo');
+    if(!ex){const dup=live(db.projects).find(p=>inUnit(p)&&xlNorm(p.title)===xlNorm(title));
+      if(dup||seen.has(xlNorm(title))){plan.push({t:'skip',fila,title,warns:['ya existe un proyecto con ese nombre; para actualizarlo usa la fila con su ID']});continue;}}
+    seen.add(xlNorm(title));
+    const v={};const set=(k,val)=>{if(val!==null&&val!==undefined&&val!=='')v[k]=val;};
+    set('title',title);set('account',str(g('account')));set('origin',str(g('origin')));set('lostReason',str(g('lostReason')));set('wonReason',str(g('wonReason')));
+    set('cName',str(g('cName')));set('cPhone',str(g('cPhone')));set('cEmail',str(g('cEmail')));
+    const tg=str(g('tags'));if(tg)v.tags=tg.split(',').map(x=>x.trim()).filter(Boolean);
+    const sn=str(g('stage'));if(sn){const s=stList.find(x=>xlNorm(x.name)===xlNorm(sn))||groups().map(gr=>xlNorm(gr.name)===xlNorm(sn)?stagesOfGroup(gr.id)[0]:null).find(Boolean);if(s)v.stage=s.id;else warns.push(`etapa «${sn}» no existe`);}
+    const on=str(g('owner'));if(on&&on!=='—'){const u=byName(uList,on);if(u)v.owner=u.id;else warns.push(`responsable «${on}» no existe`);}
+    const ln=str(g('line'));if(ln){const l=byName(lList,ln);if(l)v.line=l.id;else warns.push(`línea «${ln}» no existe`);}
+    const rg=str(g('region'));if(rg){const x=REGIONS.find(z=>xlNorm(z)===xlNorm(rg));if(x)v.region=x;else warns.push(`región «${rg}» no reconocida`);}
+    const cu=str(g('currency')).toUpperCase();if(cu){if(['CLP','UF','USD'].includes(cu))v.currency=cu;else warns.push(`moneda «${cu}» no válida`);}
+    for(const k of ['kwp','value','capex']){const n=num(g(k));if(n!==null){if(n<0)warns.push(`${k} negativo`);else v[k]=n;}}
+    const pr=num(g('prob'));if(pr!==null){let x=pr>0&&pr<=1&&!Number.isInteger(pr)?pr*100:pr;if(x<0||x>100)warns.push('probabilidad fuera de 0–100');else v.prob=Math.round(x);}
+    const cd=date(g('closeDate'));if(cd===undefined)warns.push('fecha de cierre no reconocida');else if(cd)v.closeDate=cd;
+    for(const k of ['abastible','cart']){const b=bool(g(k));if(b===undefined)warns.push(`«${k==='cart'?'Cliente carterizado':'Cliente Abastible'}» debe ser Sí o No`);else if(b!==null)v[k]=b;}
+    if(ex){
+      const ch=[];const cmp=(k,label,cur)=>{if(v[k]!==undefined&&stable(v[k])!==stable(cur))ch.push(label);};
+      cmp('title','Nombre',ex.title);cmp('stage','Etapa',ex.stage);cmp('owner','Responsable',ex.owner);cmp('line','Línea',ex.line);cmp('origin','Origen',ex.origin||'');cmp('region','Región',regionOf(ex));
+      cmp('kwp','Potencia',+ex.kwp||null);cmp('value','Precio de venta',+ex.value||0);cmp('currency','Moneda',ex.currency);cmp('capex','CAPEX',+ex.capex||null);cmp('prob','Probabilidad',probOf(ex));cmp('closeDate','Cierre',ex.closeDate||'');
+      cmp('lostReason','Motivo pérdida',ex.lostReason||'');cmp('wonReason','Motivo ganado',ex.wonReason||'');cmp('abastible','Cliente Abastible',!!ex.abastible);cmp('cart','Carterizado',!!ex.cart);cmp('tags','Etiquetas',ex.tags||[]);
+      if(v.account&&xlNorm(v.account)!==xlNorm(accOf(ex.accountId)?.name||''))ch.push('Cliente');
+      const c=contactOf(ex.contactId);if(v.cName&&xlNorm(v.cName)!==xlNorm(c?.name||''))ch.push('Contacto');else if(c&&((v.cPhone&&v.cPhone!==(c.phone||''))||(v.cEmail&&v.cEmail!==(c.email||''))))ch.push('Datos de contacto');
+      plan.push({t:ch.length?'upd':'same',fila,title,p:ex,v,ch,warns});
+    }else plan.push({t:'new',fila,title,v,warns});
+  }
+  const cnt=t=>plan.filter(x=>x.t===t).length, wl=plan.filter(x=>x.warns.length);
+  if(!plan.length){toast('El Excel no tiene filas de proyectos');return;}
+  const li=(x,txt)=>`<li><b>Fila ${x.fila}</b> · ${esc(x.title)}${txt?` — ${esc(txt)}`:''}</li>`;
+  const body=`<p class="muted small" style="margin-top:0">Archivo: ${esc(file.name)} · hoja «${esc(sh.name)}» · área ${esc(curUnit().name)}</p>
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin:8px 0">${[['Nuevos',cnt('new')],['Se actualizan',cnt('upd')],['Sin cambios',cnt('same')],['Omitidos',cnt('skip')]].map(([l,n])=>`<div class="kpi"><div class="kpi-l">${l}</div><div class="kpi-v">${n}</div></div>`).join('')}</div>
+    ${cnt('upd')?`<h4 style="margin:10px 0 4px">Cambios</h4><ul class="small" style="max-height:150px;overflow:auto;margin:0;padding-left:18px">${plan.filter(x=>x.t==='upd').map(x=>li(x,x.ch.join(', '))).join('')}</ul>`:''}
+    ${cnt('new')?`<h4 style="margin:10px 0 4px">Nuevos</h4><ul class="small" style="max-height:120px;overflow:auto;margin:0;padding-left:18px">${plan.filter(x=>x.t==='new').map(x=>li(x,'')).join('')}</ul>`:''}
+    ${wl.length?`<h4 style="margin:10px 0 4px;color:var(--warn)">Advertencias (esos datos no se aplican)</h4><ul class="small" style="max-height:150px;overflow:auto;margin:0;padding-left:18px">${wl.map(x=>li(x,x.warns.join(' · '))).join('')}</ul>`:''}
+    ${cnt('new')+cnt('upd')?'':'<p class="muted">No hay nada que aplicar.</p>'}`;
+  modal({title:'Subir Excel: revisar antes de aplicar',wide:true,ok:cnt('new')+cnt('upd')?'Aplicar cambios':'Cerrar',body,onOk:()=>{if(cnt('new')+cnt('upd'))applyXlsxPlan(plan);}});
+}
+function applyXlsxPlan(plan){
+  const accByName=name=>{const n=xlNorm(name);let a=live(db.accounts).find(x=>xlNorm(x.name)===n);if(!a){a=touch({id:uid(),name:String(name).trim(),rut:'',industry:'',city:'',notes:'',createdAt:now()});db.accounts.push(a);}return a;};
+  const contactFor=(accId,v,curId)=>{if(!accId)return curId||'';let c=v.cName?live(db.contacts).find(x=>x.accountId===accId&&xlNorm(x.name)===xlNorm(v.cName)):contactOf(curId);
+    if(!c&&v.cName){c=touch({id:uid(),accountId:accId,name:v.cName,role:'',email:v.cEmail||'',phone:v.cPhone||'',createdAt:now()});db.contacts.push(c);return c.id;}
+    if(c){let mod=false;if(v.cPhone&&v.cPhone!==(c.phone||'')){c.phone=v.cPhone;mod=true;}if(v.cEmail&&v.cEmail!==(c.email||'')){c.email=v.cEmail;mod=true;}if(mod)touch(c);return c.id;}
+    return curId||'';};
+  let nN=0,nU=0;
+  for(const x of plan){
+    const v=x.v;
+    if(x.t==='upd'){const p=x.p;
+      if(v.account&&xlNorm(v.account)!==xlNorm(accOf(p.accountId)?.name||'')){p.accountId=accByName(v.account).id;p.contactId='';}
+      if(v.cName||v.cPhone||v.cEmail)p.contactId=contactFor(p.accountId,v,p.contactId);
+      if(v.stage&&v.stage!==p.stage){const from=stageOf(p), to=find(S().stages,v.stage);p.stage=v.stage;p.closedAt=to.type==='open'?null:(p.closedAt||today());log(p,`movió de «${from.name}» a «${to.name}» (desde Excel)`);}
+      for(const k of ['title','owner','line','origin','region','kwp','value','currency','capex','prob','closeDate','lostReason','wonReason','abastible','cart','tags'])if(v[k]!==undefined)p[k]=v[k];
+      if(p.cart&&!p.abastible)p.cart=false;
+      log(p,`actualizó desde Excel: ${x.ch.join(', ')}`);touch(p);nU++;}
+    if(x.t==='new'){
+      const st=find(S().stages,v.stage)||stages()[0], acc=v.account?accByName(v.account):null;
+      const p=touch({id:uid(),unit:ui.unit,region:v.region||'',abastible:!!v.abastible,cart:!!v.abastible&&!!v.cart,title:v.title,accountId:acc?acc.id:'',contactId:acc?contactFor(acc.id,v,''):'',stage:st.id,value:v.value||0,capex:v.capex||null,currency:v.currency||'CLP',prob:v.prob??null,owner:v.owner||me,line:v.line||(lines()[0]||{}).id||'',origin:v.origin||'',kwp:v.kwp||null,closeDate:v.closeDate||'',priority:0,tags:v.tags||[],description:'',lostReason:v.lostReason||'',wonReason:v.wonReason||'',closedAt:st.type!=='open'?today():null,checklist:[],notes:[],createdAt:now()});
+      log(p,'creó el proyecto desde Excel');db.projects.push(p);nN++;}
+  }
+  commit();toast(`Excel aplicado: ${nN} nuevo(s), ${nU} actualizado(s)`);
 }
 
 /* ---------- sincronización GitHub ---------- */
@@ -1443,6 +1670,7 @@ function wire(){
     if(t.id==='fsince'){ui.since=t.value;render();return;}
     if(t.id==='fsincemode'){ui.sinceMode=t.value;render();return;}
     if(t.id==='fclosed'){ui.showClosed=t.checked;render();return;}
+    if(t.id==='xlsxFile'&&t.files[0]){const f=t.files[0];t.value='';importXlsx(f);return;}
     if(t.id==='importFile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=normalize(JSON.parse(r.result));if(!d.settings||!Array.isArray(d.projects))throw 0;
       if(TEST_MODE){db=d;commit();if(!me||!userOf(me)||userOf(me).deleted)setTimeout(whoModal,50);toast(`Datos reemplazados: ${live(d.projects).length} proyectos (copia de prueba)`);}
       else{db=normalize(mergeDb(db,d));commit();toast(`Importado: ${live(d.projects).length} proyectos combinados`);}}catch(err){toast('⚠ Archivo no válido');}t.value='';};r.readAsText(t.files[0]);}
