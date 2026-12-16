@@ -193,6 +193,8 @@ tfoot td{font-weight:650;background:var(--surface-2)}
 .bar-l{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar-track{height:14px;background:transparent;border-left:1px solid var(--border-2)}
 .bar{height:14px;border-radius:0 4px 4px 0;min-width:0}
+.bar-row.sub{font-size:12.5px;color:var(--text-2);padding:0} .bar-row.sub .bar-l{padding-left:22px} .bar-row.sub .bar-track,.bar-row.sub .bar{height:6px}
+.bar-row .chev{display:inline-block;width:12px;color:var(--text-3);font-size:10px}
 .bar-v{text-align:right;font-variant-numeric:tabular-nums}
 .list-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer}
 .list-row:last-child{border-bottom:0}
@@ -245,7 +247,8 @@ code{background:var(--surface-2);border-radius:4px;padding:1px 5px;font-size:12.
 .addrow input[type=text]{flex:1;min-width:140px}
 .note-item{border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 8px 8px 0;padding:8px 10px;margin-bottom:8px;white-space:pre-wrap}
 .note-item.log{border-left-color:var(--border-2);background:none;padding:3px 10px;color:var(--text-2);font-size:12.5px}
-.note-meta{font-size:11.5px;color:var(--text-3);margin-bottom:2px}
+.note-meta{font-size:11.5px;color:var(--text-3);margin-bottom:2px;display:flex;align-items:center;gap:6px;white-space:normal}
+.note-del{margin-left:auto;padding:0 4px;font-size:13px;opacity:.35;line-height:1} .note-item:hover .note-del{opacity:.85} .note-del:hover{opacity:1}
 .ccard{margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--surface-2)}
 .ccard-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ccard-n{font-weight:600}
@@ -278,6 +281,26 @@ code{background:var(--surface-2);border-radius:4px;padding:1px 5px;font-size:12.
   #fq{width:150px}
   .only-mobile{display:inline-flex}
 }
+/* ===== Colores Abastible: blanco + naranjo (siempre claro) ===== */
+html:root{
+  color-scheme: light;
+  --orange:#FE5100; --gray:#54585A;
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F8F8F8; --surface-3:#EEEEEF;
+  --border:#E6E6E7; --border-2:#D2D3D4;
+  --text:#1F2224; --text-2:#54585A; --text-3:#8C8F91;
+  --accent:#FE5100; --accent-ink:#FFFFFF; --accent-soft:#FFEEE5;
+  --ok:#008a17; --ok-soft:#e3f4e6; --warn:#a86f00; --warn-soft:#fdf1d6; --bad:#d23a3b; --bad-soft:#fde6e6;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07); --shadow-lg:0 12px 32px rgba(16,24,40,.16);
+}
+.side{background:#FFFFFF;border-right:1px solid var(--border)}
+.logo{background:var(--orange);color:#fff}
+.nav.on{background:var(--accent-soft);color:var(--orange);box-shadow:inset 3px 0 0 var(--orange)}
+.navu.cur>.navu-h{color:var(--orange)}
+.nav .badge{background:var(--orange)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.top{border-bottom:2px solid var(--orange)}
+.card{border-color:var(--border)}
+.col{border-color:transparent}
 </style>
 </head>
 <body>
@@ -468,7 +491,7 @@ const groupType=g=>{const st=stagesOfGroup(g.id);return st.length&&st.every(x=>x
 const stageRank=s=>gOrd(s)*1000+(s.order||0);
 const regionOf=p=>{if(p.region!==undefined&&p.region!==null)return p.region;const c=String(accOf(p.accountId)?.city||'').trim();return REGIONS.find(r=>r.toLowerCase()===c.toLowerCase())||'';};
 const regionOpts=(sel,empty)=>(empty!==undefined?`<option value="">${empty}</option>`:'')+REGIONS.map(r=>`<option ${r===sel?'selected':''}>${esc(r)}</option>`).join('');
-const isActive=p=>(+p.kwp>0)||(+p.value>0); // activo = tiene potencia o monto (evaluado)
+const isActive=p=>(+p.kwp>0)||(+p.value>0); // evaluado = tiene potencia o precio de venta
 const users=()=>live(S().users).sort((a,b)=>a.name.localeCompare(b.name,'es'));
 const lines=()=>live(S().lines).filter(l=>unitOf(l)===ui.unit).sort((a,b)=>a.order-b.order);
 const inUnit=p=>unitOf(p)===ui.unit;
@@ -672,7 +695,7 @@ function kpi(l,v,s){return `<div class="kpi"><div class="kpi-l">${l}</div><div c
 function bars(rows,{fmt=mshort,color='var(--accent)',lw=150,rw=150}={}){
   if(!rows.length)return '<div class="muted small">Sin datos.</div>';
   const max=Math.max(1,...rows.map(r=>r.v));
-  return `<div class="bars">${rows.map(r=>`<div class="bar-row" style="grid-template-columns:${lw}px 1fr ${rw}px" ${r.act?`data-act="${r.act}" data-v="${esc(r.av)}"`:''} data-tip="${esc(r.tip||(r.label+': '+fmt(r.v)))}"><div class="bar-l">${r.dot?`<i class="dot" style="background:${r.dot}"></i>`:''}${esc(r.label)}</div><div class="bar-track"><div class="bar" style="width:${r.v>0?Math.max(.6,r.v/max*100).toFixed(1):0}%;background:${r.color||color}"></div></div><div class="bar-v">${fmt(r.v)}${r.sub?` <span class="muted small">${esc(r.sub)}</span>`:''}</div></div>`).join('')}</div>`;
+  return `<div class="bars">${rows.map(r=>`<div class="bar-row ${r.cls||''}" style="grid-template-columns:${lw}px 1fr ${rw}px" ${r.act?`data-act="${r.act}" data-v="${esc(r.av)}"`:''} data-tip="${esc(r.tip||(r.label+': '+fmt(r.v)))}"><div class="bar-l">${r.pre||''}${r.dot?`<i class="dot" style="background:${r.dot}"></i>`:''}${esc(r.label)}</div><div class="bar-track"><div class="bar" style="width:${r.v>0?Math.max(.6,r.v/max*100).toFixed(1):0}%;background:${r.color||color}"></div></div><div class="bar-v">${fmt(r.v)}${r.sub?` <span class="muted small">${esc(r.sub)}</span>`:''}</div></div>`).join('')}</div>`;
 }
 function kpiX(l,v,s,extra){return `<div class="kpi"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div><div class="kpi-s">${s||'&nbsp;'}</div>${extra?`<div class="kpi-x">${extra}</div>`:''}</div>`;}
 function renderPanel(){
@@ -692,17 +715,22 @@ function renderPanel(){
     ...['epf','e7'].map(id=>String(find(S().stages,id)?.name||'').toLowerCase())]);
   const propW=ps.filter(p=>['epf','e7'].includes(p.stage)&&stageMoves(p,wk).some(m=>PROP_NAMES.has(String(m.to).toLowerCase()))).length;
   const row=(l,list)=>`<span>${l}</span><span><b>${mshort(sum(list,toCLP))}</b> (${list.length})</span>`;
-  const seg=list=>row('Carterizados',list.filter(isCart))+row('No carterizados',list.filter(p=>!isCart(p)))+'<span class="sep"></span>'+row(`≥ ${nf2.format(T)} kWp`,list.filter(big))+row(`&lt; ${nf2.format(T)} kWp`,list.filter(small));
+  const SHOW_CART=false; // carterizados ocultos de momento en el Panel
+  const seg=list=>(SHOW_CART?row('Carterizados',list.filter(isCart))+row('No carterizados',list.filter(p=>!isCart(p)))+'<span class="sep"></span>':'')+row(`≥ ${nf2.format(T)} kWp`,list.filter(big))+row(`&lt; ${nf2.format(T)} kWp`,list.filter(small));
   const crow=(l,n,tip)=>`<span title="${tip||''}">${l}</span><span><b>${n}</b></span>`;
-  const openTxt=crow('Activos',act.length,'Tienen potencia o precio de venta (ya evaluados)')+crow('En evaluación',evalu.length,'Sin potencia ni precio de venta todavía')+'<span class="sep"></span>'+crow('Nuevos (7 días)',newW.length,'Proyectos que ingresaron en los últimos 7 días')+crow('Propuestas enviadas (7 días)',propW,'Proyectos que hoy están en «Propuesta formal enviada» o «En conversación» y llegaron ahí en los últimos 7 días');
+  const gOpen=groups().filter(g=>groupType(g)==='open'), inGrp=g=>{const ids=new Set(stagesOfGroup(g.id).map(x=>x.id));return p=>ids.has(p.stage);};
+  const openTxt=gOpen.map(g=>crow(esc(g.name),open.filter(inGrp(g)).length,esc(g.name))).join('')+'<span class="sep"></span>'+crow('Nuevos (7 días)',newW.length,'Proyectos que ingresaron en los últimos 7 días')+crow('Propuestas enviadas (7 días)',propW,'Proyectos que hoy están en «Propuesta formal enviada» o «En conversación» y llegaron ahí en los últimos 7 días');
   const avg=list=>{const k=list.filter(p=>+p.kwp>0);return k.length?sum(k,p=>+p.kwp)/k.length:0;};
   const withK=act.filter(p=>+p.kwp>0);
   const arow=(l,list)=>`<span>${l}</span><span><b>${list.length?nf2.format(Math.round(avg(list)*10)/10)+' kWp':'—'}</b> (${list.length})</span>`;
   const krow=(l,list)=>`<span>${l}</span><span><b>${kshort(sum(list,kwOf))}</b> (${list.filter(p=>kwOf(p)>0).length})</span>`;
-  const segK=list=>krow('Carterizados',list.filter(isCart))+krow('No carterizados',list.filter(p=>!isCart(p)))+'<span class="sep"></span>'+krow(`≥ ${nf2.format(T)} kWp`,list.filter(big))+krow(`&lt; ${nf2.format(T)} kWp`,list.filter(small));
+  const segK=list=>(SHOW_CART?krow('Carterizados',list.filter(isCart))+krow('No carterizados',list.filter(p=>!isCart(p)))+'<span class="sep"></span>':'')+krow(`≥ ${nf2.format(T)} kWp`,list.filter(big))+krow(`&lt; ${nf2.format(T)} kWp`,list.filter(small));
   const avgTxt=arow(`≥ ${nf2.format(T)} kWp`,act.filter(big))+arow(`&lt; ${nf2.format(T)} kWp`,act.filter(small))+'<span class="sep"></span>'+arow('Carterizados',withK.filter(isCart))+arow('No carterizados',withK.filter(p=>!isCart(p)));
-  const byStage=groups().filter(g=>groupType(g)==='open').map(g=>{const st=stagesOfGroup(g.id),inG=p=>st.some(s=>s.id===p.stage),a=act.filter(inG),e=evalu.filter(inG);
-    return {label:g.name,v:sum(a,toCLP),sub:`(${a.length} act. · ${e.length} eval.)`,tip:`${g.name}: ${money(sum(a,toCLP))} · ${a.length} activos · ${e.length} en evaluación — `+st.map(s=>`${s.name}: ${open.filter(p=>p.stage===s.id).length}`).join(' · ')};});
+  const nP=n=>`${n} proyecto${n===1?'':'s'}`;
+  const byStage=gOpen.flatMap(g=>{const st=stagesOfGroup(g.id),inG=inGrp(g),a=act.filter(inG),n=open.filter(inG).length,ex=!!(ui.pexp||{})[g.id];
+    const main={label:g.name,v:sum(a,toCLP),sub:nP(n),act:'panelGrp',av:g.id,pre:`<span class="chev">${ex?'▼':'▶'}</span>`,tip:`${g.name}: ${money(sum(a,toCLP))} evaluado · ${nP(n)} abiertos · clic para ${ex?'ocultar':'ver'} sub-etapas`};
+    if(!ex)return [main];
+    return [main,...st.map(x=>{const pa=act.filter(p=>p.stage===x.id),nn=open.filter(p=>p.stage===x.id).length;return {label:x.name,v:sum(pa,toCLP),sub:nP(nn),cls:'sub',color:'#FE5100',tip:`${x.name}: ${money(sum(pa,toCLP))} evaluado · ${nP(nn)}`};})];});
   const byLine=lines().map(l=>{const it=act.filter(p=>p.line===l.id);return {label:l.name,v:sum(it,toCLP),dot:l.color,color:l.color,sub:`(${it.length})`,tip:`${l.name}: ${money(sum(it,toCLP))} · ${it.length} proyecto(s)`};}).filter(r=>r.v>0||r.sub!=='(0)');
   const oc={};ps.forEach(p=>{const o=p.origin||'Sin origen';(oc[o]=oc[o]||{n:0,open:0,won:0,v:0});oc[o].n++;if(isOpen(p)){oc[o].open++;oc[o].v+=toCLP(p);}if(stageOf(p).type==='won')oc[o].won++;});
   const byOrigin=Object.entries(oc).sort((a,b)=>b[1].n-a[1].n).map(([k,x])=>({label:k,v:x.n,sub:`(${x.open} ab.)`,tip:`${k}: ${x.n} proyecto(s) · ${x.open} abiertos (${mshort(x.v)}) · ${x.won} ganados`}));
@@ -715,10 +743,10 @@ function renderPanel(){
     ${ui.reason?`<span class="chg">Motivo: ${esc(ui.reason.split(':').slice(1).join(':'))} <button class="icon-btn" data-act="clearReason" title="Quitar">✕</button></span>`:''}</div>
   <div class="kpis k4">
     ${kpiX('Proyectos abiertos',String(open.length),'en el pipeline',openTxt)}
-    ${kpiX('Pipeline activo',mshort(sum(act,toCLP)),`${act.length} proyecto(s) activos`,seg(act))}
-    ${kpiX(`Prob. de cierre ≥ ${X} %`,mshort(sum(hot,toCLP)),`${hot.length} proyecto(s) activos · ${noProb.length} sin probabilidad`,seg(hot))}
-    ${kpiX(`Ganado ${Y}`,mshort(sum(wonYA,toCLP)),`${wonYA.length} proyecto(s)`,seg(wonYA))}
-    ${kpiX('Pipeline activo (potencia)',kshort(sum(act,kwOf)),`${withK.length} proyecto(s) activos con potencia`,segK(act))}
+    ${kpiX('Pipeline evaluado',mshort(sum(act,toCLP)),`${act.length} proyecto(s) evaluados`,gOpen.map(g=>row(`<span title="${esc(g.name)}">${esc(g.name)}</span>`,act.filter(inGrp(g)))).join('')+'<span class="sep"></span>'+seg(act))}
+    ${kpiX(`Prob. de cierre ≥ ${X} %`,mshort(sum(hot,toCLP)),`${hot.length} proyecto(s)`,seg(hot))}
+    ${kpiX(`Ganado ${Y}`,mshort(sum(wonYA,toCLP)),`${wonYA.length} proyecto(s)`,(()=>{const c=wonYA.filter(p=>+p.capex>0);return `<span title="Suma del CAPEX de los proyectos ganados que lo tienen ingresado">CAPEX</span><span><b>${c.length?mshort(sum(c,capexCLP)):'—'}</b> (${c.length} de ${wonYA.length})</span>`;})()+'<span class="sep"></span>'+seg(wonYA))}
+    ${kpiX('Pipeline evaluado (potencia)',kshort(sum(act,kwOf)),`${withK.length} proyecto(s) con potencia`,segK(act))}
   </div>
   <div class="kpis">
     ${kpi(`Tasa de cierre ${Y}`,rate,`${wonY.length} ganados · ${lostY.length} perdidos`)}
@@ -726,9 +754,9 @@ function renderPanel(){
     ${kpi('Sin próxima actividad',noAct.length?`<span style="color:var(--warn)">${noAct.length}</span>`:'0','proyectos abiertos sin seguimiento')}
   </div>
   <div class="grid2">
-    <div class="box" style="grid-column:1/-1"><h3>Pipeline activo por etapa (CLP)</h3>${bars(byStage,{lw:230,rw:250})}</div>
-    <div class="box"><h3>Pipeline activo por línea de negocio (CLP)</h3>${bars(byLine)}</div>
-    <div class="box" style="grid-column:1/-1"><h3>Equipo</h3><div class="tbl-wrap" style="border:0"><table><thead><tr><th>Responsable</th><th class="num">Abiertos</th><th class="num">Activos</th><th class="num">Pipeline activo</th><th class="num">Prob. ≥ ${X} %</th><th class="num">Ganado ${Y}</th><th class="num">Act. vencidas</th></tr></thead><tbody>${team}</tbody></table></div></div>
+    <div class="box" style="grid-column:1/-1"><h3>Pipeline evaluado por etapa (CLP) <span class="muted small">(clic en una etapa para ver sus sub-etapas)</span></h3>${bars(byStage,{lw:250,rw:250})}</div>
+    <div class="box"><h3>Pipeline evaluado por línea de negocio (CLP)</h3>${bars(byLine)}</div>
+    <div class="box" style="grid-column:1/-1"><h3>Equipo</h3><div class="tbl-wrap" style="border:0"><table><thead><tr><th>Responsable</th><th class="num">Abiertos</th><th class="num">Evaluados</th><th class="num">Pipeline evaluado</th><th class="num">Prob. ≥ ${X} %</th><th class="num">Ganado ${Y}</th><th class="num">Act. vencidas</th></tr></thead><tbody>${team}</tbody></table></div></div>
     <div class="box"><h3>Cierres estimados próximos 60 días</h3>${upcoming.length?upcoming.map(p=>`<div class="list-row" data-act="open" data-id="${p.id}"><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p.title)}</div><div class="muted small">${esc(accOf(p.accountId)?.name||'Sin cliente')} · ${esc(stageOf(p).name)}</div></div><div style="text-align:right"><div class="money">${mshort(toCLP(p))}</div><div class="small ${p.closeDate<today()?'':'muted'}" ${p.closeDate<today()?'style="color:var(--bad)"':''}>${p.closeDate<today()?'⚠ ':''}${fdate(p.closeDate)}</div></div>${avatar(userOf(p.owner))}</div>`).join(''):'<div class="muted small">Nada en los próximos 60 días.</div>'}</div>
     <div class="box"><h3>Proyectos por origen</h3>${bars(byOrigin,{fmt:n=>String(n)})}</div>
     <div class="box"><h3>Motivos de pérdida <span class="muted small">(clic para filtrar)</span></h3>${rbars(lost,'lost','var(--bad)')}</div>
@@ -1043,7 +1071,7 @@ function renderDrawer(){
     <div class="sec"><h4>Bitácora</h4>
       <textarea id="nnote" rows="2" placeholder="Escribe una nota: acuerdos de reunión, llamadas, próximos pasos…"></textarea>
       <div class="addrow" style="justify-content:flex-end"><button class="btn primary sm" data-act="addNote">Guardar nota</button></div>
-      <div style="margin-top:10px">${notes.map(n=>`<div class="note-item ${n.type==='log'?'log':''}">${n.type==='log'?`<b>${esc(userName(n.by))}</b> ${esc(n.text)} · <span class="small">${fdt(n.at)}</span>`:`<div class="note-meta">${esc(userName(n.by))} · ${fdt(n.at)}</div>${esc(n.text)}`}</div>`).join('')}</div>
+      <div style="margin-top:10px">${notes.map(n=>`<div class="note-item ${n.type==='log'?'log':''}">${n.type==='log'?`<b>${esc(userName(n.by))}</b> ${esc(n.text)} · <span class="small">${fdt(n.at)}</span>`:`<div class="note-meta"><span>${esc(userName(n.by))} · ${fdt(n.at)}</span><button class="icon-btn note-del" data-act="delNote" data-id="${n.id}" title="Eliminar nota">🗑</button></div>${esc(n.text)}`}</div>`).join('')}</div>
     </div>
   </div>`;
   el.classList.add('on');$('#backdrop').classList.add('on');
@@ -1218,6 +1246,7 @@ const ACT={
   addCk(){const p=projOf(ui.open);const i=$('#nck');if(!p||!i.value.trim())return;p.checklist.push({id:uid(),text:i.value.trim(),done:false,at:now(),updatedAt:now()});touch(p);commit();$('#nck')?.focus();},
   ckToggle(el){const p=projOf(ui.open);const x=p&&find(p.checklist,el.dataset.id);if(!x)return;x.done=!x.done;x.updatedAt=now();touch(p);commit();},
   ckDel(el){const p=projOf(ui.open);const x=p&&find(p.checklist,el.dataset.id);if(!x)return;x.deleted=true;x.updatedAt=now();touch(p);commit();},
+  async delNote(el){const p=projOf(ui.open);if(!p)return;const n=(p.notes||[]).find(x=>x.id===el.dataset.id);if(!n||n.type==='log')return;if(!await confirmBox('¿Eliminar esta nota? No se puede deshacer.'))return;n.deleted=true;n.updatedAt=now();log(p,'eliminó una nota');touch(p);commit();toast('Nota eliminada');},
   addNote(){const p=projOf(ui.open);const t=$('#nnote').value.trim();if(!p||!t)return;log(p,t,'note');touch(p);commit();},
   sort(el){const k=el.dataset.v;ui.sort=ui.sort.k===k?{k,d:-ui.sort.d}:{k,d:['value','capex','weighted','prob','priority','kwp','last'].includes(k)?-1:1};renderView();updateShell();},
   csv(){exportCsv();},
@@ -1235,6 +1264,7 @@ const ACT={
   toggleGroup(el){ui.exp=Object.assign({},ui.exp||{});ui.exp[el.dataset.v]=!ui.exp[el.dataset.v];render();},
   addGroup(){const i=$('#newGroup');if(!i.value.trim())return;S().groups=S().groups||[];const gs=groups();const firstClosed=gs.findIndex(g=>groupType(g)!=='open');
     const order=firstClosed>=0?gs[firstClosed].order-0.5:gs.length;S().groups.push(touch({id:uid(),unit:ui.unit,name:i.value.trim(),order}));groups().forEach((g,k)=>{if(g.order!==k){g.order=k;touch(g);}});touch(S());commit();},
+  panelGrp(el){ui.pexp=Object.assign({},ui.pexp);ui.pexp[el.dataset.v]=!ui.pexp[el.dataset.v];render();},
   pickReason(el){ui.reason=ui.reason===el.dataset.v?'':el.dataset.v;render();},
   editReason(){const p=projOf(ui.open);if(!p)return;const k=stageOf(p).type;if(!['lost','won'].includes(k))return;reasonModal(p,k,r=>{p[reasonField(k)]=r;log(p,`cambió el motivo de ${k==='won'?'ganado':'pérdida'} a: ${r}`);touch(p);commit();});},
   addReasonS(el){const k=el.dataset.v, i=$('#nr-'+k);if(!i||!i.value.trim())return;setReason(k,i.value.trim(),false);touch(S());commit();},
