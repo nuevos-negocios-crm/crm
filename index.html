@@ -1596,12 +1596,56 @@ function updateSyncBadge(){
   b.classList.add('ok');t.textContent='Sincronizado'+(sync$.last?' '+pad(sync$.last.getHours())+':'+pad(sync$.last.getMinutes()):'');b.title='';
 }
 function scheduleSync(){if(!ghReady())return;clearTimeout(sync$.timer);sync$.timer=setTimeout(()=>sync(),2500);updateSyncBadge();}
+/* ---------- índice liviano para asistentes (Claude Duet): data/indice.json ----------
+   Mismo formato que genera la automatización de crm-datos (.github/crm-bot/procesar.mjs).
+   Se actualiza desde el navegador cada vez que este CRM guarda cambios en GitHub. */
+function indiceDe(d){
+  const S=d.settings, lv=a=>(a||[]).filter(x=>!x.deleted), unitOfX=x=>(x&&x.unit)||'solar';
+  const us=lv(S.users), uns=lv(S.units);
+  const groupsOf=u=>lv(S.groups).filter(g=>unitOfX(g)===u).sort((a,b)=>a.order-b.order);
+  const stagesOf=u=>{const gs=groupsOf(u),ord=new Map(gs.map(g=>[g.id,g.order]));return lv(S.stages).filter(s=>ord.has(s.group)).sort((a,b)=>(ord.get(a.group)-ord.get(b.group))||(a.order-b.order));};
+  const linesOf=u=>lv(S.lines).filter(l=>unitOfX(l)===u).sort((a,b)=>a.order-b.order);
+  const st=id=>(S.stages||[]).find(s=>s.id===id), gr=id=>(S.groups||[]).find(g=>g.id===id), usr=id=>(S.users||[]).find(u=>u.id===id), ln=id=>(S.lines||[]).find(l=>l.id===id);
+  const ac=id=>lv(d.accounts).find(a=>a.id===id), co=id=>lv(d.contacts).find(c=>c.id===id);
+  const reasons=k=>{const def=k==='won'?WON_REASONS:LOST_REASONS;const recs=(S.reasons||[]).filter(r=>r.kind===k),del=new Set(recs.filter(r=>r.deleted).map(r=>r.name));return [...new Set([...def,...recs.filter(r=>!r.deleted).map(r=>r.name)])].filter(n=>!del.has(n));};
+  const campos=['id','nombre','cliente','contacto','area','etapa_principal','etapa','responsable','linea','region','precio_venta','moneda','potencia_kwp','capex','probabilidad','cierre_estimado','cliente_abastible','actualizado'];
+  const filas=lv(d.projects).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map(p=>{const s=st(p.stage);
+    return [p.id,p.title,ac(p.accountId)?.name||'',co(p.contactId)?.name||'',uns.find(u=>u.id===unitOfX(p))?.name||'',gr(s?.group)?.name||'',s?.name||'',usr(p.owner)?.name||'',ln(p.line)?.name||'',p.region||'',p.value||0,p.currency||'CLP',p.kwp||null,p.capex||null,p.prob??null,p.closeDate||'',!!p.abastible,p.updatedAt?new Date(p.updatedAt).toISOString().slice(0,10):''];});
+  return {
+    descripcion:'Índice del CRM Nuevos Negocios generado automáticamente. Solo lectura: para cambiar datos se deja una solicitud en inbox/. No editar data/crm.json.',
+    generado:new Date().toISOString(),
+    opciones:{areas:uns.map(u=>({nombre:u.name,etapas:groupsOf(u.id).map(g=>({principal:g.name,sub_etapas:stagesOf(u.id).filter(s=>s.group===g.id).map(s=>s.name)})),lineas:linesOf(u.id).map(l=>l.name)})),
+      responsables:us.map(u=>u.name),regiones:REGIONS,monedas:['CLP','UF','USD'],tipos_actividad:Object.values(ACT_TYPES).map(x=>x[1]),
+      motivos_perdida:reasons('lost'),motivos_ganado:reasons('won'),origenes:[...new Set(lv(d.projects).map(p=>(p.origin||'').trim()).filter(Boolean))].sort()},
+    proyectos:{campos,filas}
+  };
+}
+let idxLast=null, idxBusy=false, idxAgain=false;
+async function syncIndice(){
+  if(idxBusy){idxAgain=true;return;}
+  idxBusy=true;
+  try{
+    const idx=indiceDe(db), key=JSON.stringify({...idx,generado:null});
+    if(key===idxLast)return;
+    const path=filePath().replace(/[^/]*$/,'')+'indice.json', br=gh.branch||'main';
+    for(let i=0;i<2;i++){
+      const r=await ghReq('GET',`${repoPath()}/contents/${path}?ref=${encodeURIComponent(br)}&_=${now()}`);
+      let sha;
+      if(r.ok){const j=await r.json();sha=j.sha;if(j.content){try{const cur=JSON.parse(b64dec(j.content));if(JSON.stringify({...cur,generado:null})===key){idxLast=key;return;}}catch(e){}}}
+      else if(r.status!==404)return;
+      const p=await ghReq('PUT',`${repoPath()}/contents/${path}`,{message:`CRM: índice actualizado (${meName()})`,content:b64enc(JSON.stringify(idx)+'\n'),branch:br,...(sha?{sha}:{})});
+      if(p.ok){idxLast=key;return;}
+      if(p.status!==409&&p.status!==422)return;
+    }
+  }catch(e){console.warn('No se pudo actualizar el índice:',e);}
+  finally{idxBusy=false;if(idxAgain){idxAgain=false;syncIndice();}}
+}
 async function sync(manual){
   if(!ghReady())return;
   if(sync$.busy){sync$.queued=true;return;}
   sync$.busy=true;updateSyncBadge();
   try{
-    let ok=false;
+    let ok=false, wrote=false;
     for(let i=0;i<4&&!ok;i++){
       if(i)await new Promise(r=>setTimeout(r,1200*i));
       const rem=await ghGet();
@@ -1610,10 +1654,11 @@ async function sync(manual){
       if(cm!==stable(mergeDb(db,db))){db=normalize(merged);saveLocal();renderSoft();}
       if(rem.exists&&cm===stable(mergeDb(rem.db,rem.db))){ok=true;break;}
       const res=await ghPut(merged,rem.exists?rem.sha:undefined);
-      if(!res.conflict)ok=true;
+      if(!res.conflict){ok=true;wrote=true;}
     }
     if(!ok)throw new Error('Conflicto repetido al guardar; se reintentará.');
     dirty=false;sync$.err=null;sync$.last=new Date();if(manual)toast('Sincronizado con GitHub');
+    if(wrote)syncIndice(); // en segundo plano: no alarga el «Sincronizando…»
   }catch(e){sync$.err=e.message;if(manual)toast('⚠ '+e.message);}
   sync$.busy=false;updateSyncBadge();
   if(ui.view==='ajustes'&&!isTyping())renderView();
