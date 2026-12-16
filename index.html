@@ -359,7 +359,7 @@ const LOST_REASONS=['Sin respuesta','Sin cobertura','Postergó decisión','Finan
 const WON_REASONS=['Precio competitivo','Financiamiento / Leasing','Confianza en Abastible','Propuesta técnica','Rapidez de respuesta','Otro'];
 const REGIONS=['Arica y Parinacota','Tarapacá','Antofagasta','Atacama','Coquimbo','Valparaíso','Metropolitana',"O'Higgins",'Maule','Ñuble','Biobío','Araucanía','Los Ríos','Los Lagos','Aysén','Magallanes'];
 const UNITS_DEFAULT=[['solar','Solar y Electromovilidad','☀️'],['gnl','GNL','🔥'],['med','Medidores','📟']];
-const GROUPS_DEFAULT=[['g1','Prospección y calificación',['e1','e2','e3']],['g2','Propuesta técnica en preparación',['e4','e5','e5v','e6']],['g4','Negociación',['epf','e7','esb']],['g5','Ganado',['e8']],['g6','Perdido',['e9']]];
+const GROUPS_DEFAULT=[['g1','Prospección y calificación',['e1','e2','e3']],['g2','Propuesta técnica en preparación',['e4','e5','e5v','e6']],['g4','Negociación',['epf','e7']],['gsb','Stand By',['esb']],['g5','Ganado',['e8']],['g6','Perdido',['e9']]];
 const GROUP_OF=Object.fromEntries(GROUPS_DEFAULT.flatMap(([g,,ids])=>ids.map(i=>[i,g])));
 const NONCART_DEFAULT=['edifica','fechipan','food service','geist','rodrigo','fabrizio']; // orígenes no carterizados por defecto
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -395,14 +395,15 @@ function baseSettings(){
   const stages=[['e1','Nuevo prospecto',5,'open'],['e2','Propuesta 0 enviada',10,'open'],['e3','Cliente contactado',15,'open'],['e4','Cuentas de luz recibidas',25,'open'],['e5','Propuesta 1 enviada',40,'open'],['e5v','Visita técnica agendada',50,'open'],['e6','Visita técnica realizada',55,'open'],['epf','Propuesta formal enviada',60,'open'],['e7','En conversación',70,'open'],['esb','Stand By',10,'open'],['e8','Ganado',100,'won'],['e9','Perdido',0,'lost']].map(([id,name,prob,type])=>({id,name,prob,type,group:GROUP_OF[id],order:(GROUPS_DEFAULT.find(g=>g[0]===GROUP_OF[id])[2]).indexOf(id),updatedAt:t}));
   const groups=GROUPS_DEFAULT.map(([id,name],i)=>({id,name,order:i,updatedAt:t}));
   const lines=[['l1','Solar FV'],['l3','Electromovilidad']].map(([id,name],i)=>({id,name,color:PALETTE[i*2],order:i,updatedAt:t}));
-  return {name:'CRM Nuevos Negocios',uf:40000,usd:950,users,stages,groups,lines,stageModel:3,updatedAt:t};
+  return {name:'CRM Nuevos Negocios',uf:40000,usd:950,users,stages,groups,lines,stageModel:4,updatedAt:t};
 }
 function oldStamp(o){if(Array.isArray(o))o.forEach(oldStamp);else if(o&&typeof o==='object'){if('updatedAt' in o)o.updatedAt=1;Object.values(o).forEach(oldStamp);}return o;}
 function nextUserColor(){const used=new Set(live((db&&db.settings&&db.settings.users)||[]).map(u=>String(u.color||'').toLowerCase()));return PALETTE.find(c=>!used.has(c.toLowerCase()))||PALETTE[live(db.settings.users).length%PALETTE.length];}
 function planText(a){const l=(ACT_TYPES[a.type]||['','actividad'])[1];return `planificó: ${l.toLowerCase()}${a.title&&a.title!==l?` «${a.title}»`:''} para el ${fdate(a.due)}`;}
 // Migración a etapas principales + sub-etapas (una sola vez: si el CRM todavía no tiene grupos)
 function migrateGroups(d){
-  const s=d.settings, m=s.stageModel||0;if(m>=3)return;const t=Date.now();
+  const s=d.settings, m=s.stageModel||0;if(m>=4)return;const t=Date.now();
+  if(m<3){
   if(m<2){ // v2: etapas principales + sub-etapas
     if(!s.groups.length)s.groups=GROUPS_DEFAULT.map(([id,name],i)=>({id,name,order:i,updatedAt:t}));
     if(!s.stages.find(x=>x.id==='epf'))s.stages.push({id:'epf',name:'Propuesta formal enviada',prob:60,type:'open',order:0,updatedAt:t});
@@ -415,7 +416,18 @@ function migrateGroups(d){
   const set=(id,o)=>{const st=s.stages.find(x=>x.id===id);if(st){Object.assign(st,o);st.updatedAt=t;}};
   set('epf',{group:'g4',order:0});set('e7',{order:1});set('esb',{order:2});
   const e7=s.stages.find(x=>x.id==='e7');if(e7&&e7.name==='Negociación (P2 enviada)')e7.name='En conversación';
-  s.stageModel=3;s.updatedAt=Math.max(s.updatedAt||0,t);
+  }
+  // v4: «Stand By» deja de ser sub-etapa de Negociación y pasa a ser una etapa principal entre Negociación y Ganado
+  const esb=s.stages.find(x=>x.id==='esb');
+  if(esb&&!esb.deleted){
+    const g4=s.groups.find(g=>g.id===(esb.group||'g4')&&!g.deleted)||s.groups.find(g=>g.id==='g4'), g5=s.groups.find(g=>g.id==='g5'&&!g.deleted);
+    const base=g4?g4.order:2, next=g5?g5.order:base+1;
+    let gsb=s.groups.find(g=>g.id==='gsb');
+    if(!gsb){gsb={id:'gsb',name:'Stand By',order:(base+next)/2,updatedAt:t};if(g4&&g4.unit)gsb.unit=g4.unit;s.groups.push(gsb);}
+    else if(gsb.deleted){delete gsb.deleted;gsb.updatedAt=t;}
+    if(esb.group!=='gsb'){esb.group='gsb';esb.order=0;esb.updatedAt=t;}
+  }
+  s.stageModel=4;s.updatedAt=Math.max(s.updatedAt||0,t);
 }
 // Áreas de Nuevos Negocios (cada una con su propio pipeline). Se crean una sola vez.
 function migrateUnits(d){const s=d.settings;if((s.unitModel||0)>=1)return;const t=Date.now();
@@ -728,8 +740,9 @@ function renderPanel(){
   const avgTxt=arow(`≥ ${nf2.format(T)} kWp`,act.filter(big))+arow(`&lt; ${nf2.format(T)} kWp`,act.filter(small))+'<span class="sep"></span>'+arow('Carterizados',withK.filter(isCart))+arow('No carterizados',withK.filter(p=>!isCart(p)));
   const nP=n=>`${n} proyecto${n===1?'':'s'}`;
   const byStage=gOpen.flatMap(g=>{const st=stagesOfGroup(g.id),inG=inGrp(g),a=act.filter(inG),n=open.filter(inG).length,ex=!!(ui.pexp||{})[g.id];
-    const main={label:g.name,v:sum(a,toCLP),sub:nP(n),act:'panelGrp',av:g.id,pre:`<span class="chev">${ex?'▼':'▶'}</span>`,tip:`${g.name}: ${money(sum(a,toCLP))} evaluado · ${nP(n)} abiertos · clic para ${ex?'ocultar':'ver'} sub-etapas`};
-    if(!ex)return [main];
+    const multi=st.length>1;
+    const main={label:g.name,v:sum(a,toCLP),sub:nP(n),...(multi?{act:'panelGrp',av:g.id}:{}),pre:`<span class="chev">${multi?(ex?'▼':'▶'):''}</span>`,tip:`${g.name}: ${money(sum(a,toCLP))} evaluado · ${nP(n)} abiertos${multi?` · clic para ${ex?'ocultar':'ver'} sub-etapas`:''}`};
+    if(!ex||!multi)return [main];
     return [main,...st.map(x=>{const pa=act.filter(p=>p.stage===x.id),nn=open.filter(p=>p.stage===x.id).length;return {label:x.name,v:sum(pa,toCLP),sub:nP(nn),cls:'sub',color:'#FE5100',tip:`${x.name}: ${money(sum(pa,toCLP))} evaluado · ${nP(nn)}`};})];});
   const byLine=lines().map(l=>{const it=act.filter(p=>p.line===l.id);return {label:l.name,v:sum(it,toCLP),dot:l.color,color:l.color,sub:`(${it.length})`,tip:`${l.name}: ${money(sum(it,toCLP))} · ${it.length} proyecto(s)`};}).filter(r=>r.v>0||r.sub!=='(0)');
   const oc={};ps.forEach(p=>{const o=p.origin||'Sin origen';(oc[o]=oc[o]||{n:0,open:0,won:0,v:0});oc[o].n++;if(isOpen(p)){oc[o].open++;oc[o].v+=toCLP(p);}if(stageOf(p).type==='won')oc[o].won++;});
